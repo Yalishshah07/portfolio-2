@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Syed Yalish Hussain — Liberty City Dossier</title>
+    <meta
+      name="description"
+      content="Portfolio of Syed Yalish Hussain — BSCS 1st Semester at Air University Islamabad (E-9). GTA IV inspired interactive WebGL portfolio."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="styles/main.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body class="intro-locked">
+    <!-- Custom Magnetic Cursor -->
+    <div id="magnetic-cursor" class="magnetic-cursor" aria-hidden="true"></div>
+    <div id="magnetic-cursor-ring" class="magnetic-cursor-ring" aria-hidden="true"></div>
+
+    <!-- Volumetric GLSL Smoke & Viscous Blood-Drip Background -->
+    <canvas id="smoke-canvas" aria-hidden="true"></canvas>
+    <canvas id="blood-drip-canvas" aria-hidden="true"></canvas>
+
+    <!-- =====================================================
+         INTRO OVERLAY: PHASE 1 (BLACK GUNSHOT) + PHASE 2 (GTA IV LOADING)
+         ===================================================== -->
+    <div id="intro-overlay" class="intro-overlay" role="dialog" aria-label="Intro Sequence">
+      <!-- Phase 1: Full-black screen with gun and bullet fire -->
+      <section id="gun-stage" class="gun-stage">
+        <div class="gun-arena">
+          <svg
+            class="gun-svg"
+            viewBox="0 0 320 190"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-label="Pistol firing animation"
+          >
+            <g id="gun-svg-group" style="transform-origin: 95px 125px">
+              <path
+                d="M72 78 L228 78 L228 96 L142 96 L132 108 L112 108 L92 172 L46 168 L66 102 L52 96 L52 84 Z"
+                fill="#1b1c22"
+                stroke="#e5a93b"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M74 108 L104 108 L86 160 L56 157 Z"
+                fill="#111216"
+                stroke="rgba(243,241,236,0.22)"
+                stroke-width="1.2"
+              />
+              <path
+                d="M110 96 L146 96 L142 124 L106 124"
+                stroke="#e5a93b"
+                stroke-width="2"
+                fill="none"
+              />
+              <path
+                d="M126 98 Q121 112 129 118"
+                stroke="#f3f1ec"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+              <g id="gun-slide">
+                <rect
+                  x="62"
+                  y="44"
+                  width="184"
+                  height="34"
+                  rx="3"
+                  fill="#262831"
+                  stroke="#f3f1ec"
+                  stroke-width="2"
+                />
+                <rect
+                  x="132"
+                  y="46"
+                  width="38"
+                  height="11"
+                  fill="#0c0d10"
+                  stroke="#e5a93b"
+                  stroke-width="1.2"
+                />
+                <line x1="76" y1="50" x2="72" y2="72" stroke="#e5a93b" stroke-width="2" />
+                <line x1="85" y1="50" x2="81" y2="72" stroke="#e5a93b" stroke-width="2" />
+                <line x1="94" y1="50" x2="90" y2="72" stroke="#e5a93b" stroke-width="2" />
+                <line x1="103" y1="50" x2="99" y2="72" stroke="#e5a93b" stroke-width="2" />
+                <rect x="68" y="38" width="12" height="6" fill="#e5a93b" />
+                <rect x="232" y="38" width="9" height="6" fill="#e5a93b" />
+                <rect
+                  x="246"
+                  y="51"
+                  width="14"
+                  height="16"
+                  rx="1.5"
+                  fill="#17181d"
+                  stroke="#e5a93b"
+                  stroke-width="1.5"
+                />
+              </g>
+            </g>
+          </svg>
+
+          <div id="muzzle-flash" class="muzzle-flash"></div>
+          <div id="bullet-tracer" class="bullet-tracer"></div>
+          <div id="shell-casing" class="shell-casing"></div>
+        </div>
+
+        <div id="gun-prompt" class="gun-prompt">
+          <button type="button" class="gun-prompt-btn" data-magnetic>
+            CLICK OR PRESS SPACE TO FIRE
+          </button>
+          <span class="gun-prompt-sub">ENABLES GUNSHOT SFX &amp; GTA IV LOADING THEME</span>
+        </div>
+
+        <div id="impact-flash" class="impact-flash"></div>
+      </section>
+
+      <!-- Phase 2: GTA IV Loading Screen -->
+      <section id="loading-stage" class="loading-stage is-hidden">
+        <div id="gta-slides" class="gta-slides"></div>
+        <div id="gta-beat-flash" class="gta-beat-flash"></div>
+        <div class="gta-vignette"></div>
+
+        <div class="gta-hud-top">
+          <div id="gta-status-text" class="gta-status-text">
+            CONNECTING TO LIBERTY CITY...
+          </div>
+          <div class="gta-hud-actions">
+            <button id="intro-audio-btn" type="button" class="hud-pill-btn" data-magnetic>
+              <span class="audio-label">AUDIO ON</span>
+            </button>
+            <button id="skip-intro-btn" type="button" class="hud-pill-btn" data-magnetic>
+              SKIP INTRO [ESC]
+            </button>
+          </div>
+        </div>
+
+        <div class="gta-progress-edge" aria-hidden="true">
+          <div id="gta-progress-fill" class="gta-progress-fill"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =====================================================
+         FIXED MINIMAL HUD TOPBAR + COMMAND DRAWER
+         ===================================================== -->
+    <header class="hud-topbar">
+      <a href="#hero" class="hud-brand" data-magnetic>Yalish</a>
+
+      <div class="hud-top-right">
+        <button
+          id="nav-audio-btn"
+          type="button"
+          class="hud-wave-btn"
+          title="Toggle Background Music"
+          aria-label="Toggle Background Music"
+          data-magnetic
+        >
+          <svg class="wave-svg" viewBox="0 0 36 16" fill="none" aria-hidden="true">
+            <path
+              d="M2 8 Q 6 2, 10 8 T 18 8 T 26 8 T 34 8"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="audio-label sr-only">AUDIO ON</span>
+        </button>
+
+        <div class="hud-nav-pill">
+          <span id="hud-active-section" class="hud-nav-label">[1] HOME</span>
+          <button
+            id="hud-menu-toggle"
+            type="button"
+            class="hud-grid-btn"
+            aria-expanded="false"
+            aria-controls="hud-command-menu"
+            aria-label="Open Navigation Menu"
+            data-magnetic
+          >
+            <span></span><span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- HUD Command Menu Overlay -->
+    <div id="hud-command-menu" class="hud-menu-overlay is-hidden" aria-hidden="true">
+      <div class="hud-menu-panel">
+        <div class="hud-menu-head">
+          <span>NAVIGATION // LIBERTY CITY</span>
+          <button id="hud-menu-close" type="button" class="chip-btn" data-magnetic>CLOSE [ESC]</button>
+        </div>
+        <nav class="hud-menu-links" aria-label="Section Directory">
+          <a href="#hero" data-menu-link data-magnetic><span>[1]</span> HOME</a>
+          <a href="#probook-stage" data-menu-link data-magnetic><span>[2]</span> MACBOOK &amp; NOKIA</a>
+          <a href="#dossier" data-menu-link data-magnetic><span>[3]</span> THE DOSSIER</a>
+          <a href="#loadout" data-menu-link data-magnetic><span>[4]</span> TECHNICAL LOADOUT</a>
+          <a href="#safehouse" data-menu-link data-magnetic><span>[5]</span> SAFE HOUSE &amp; CULTURE</a>
+          <a href="#contact" data-menu-link data-magnetic><span>[6]</span> CONTACT TERMINAL</a>
+        </nav>
+        <div class="hud-menu-footer">
+          <button type="button" class="chip-btn" data-replay-intro data-magnetic>
+            REPLAY GUNSHOT INTRO
+          </button>
+          <button id="theme-toggle-btn" type="button" class="chip-btn" data-magnetic>
+            MODE: <span id="theme-label">NIGHT</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================
+         MAIN PORTFOLIO EXPERIENCE
+         ===================================================== -->
+    <div class="site-shell">
+      <main>
+        <!-- AXEVIA-INSPIRED SPLIT PARTICLE HERO -->
+        <section id="hero" class="ax-hero">
+          <!-- Split WebGL Particle Portrait Canvas -->
+          <canvas id="portrait-particle-canvas" class="ax-portrait-canvas" aria-hidden="true"></canvas>
+
+          <!-- Vertical & Horizontal Optical Split Guides -->
+          <div class="ax-split-vline" aria-hidden="true"></div>
+          <div class="ax-split-hline" aria-hidden="true"></div>
+
+          <div class="ax-hero-inner">
+            <!-- Left Editorial Block -->
+            <div class="ax-hero-left">
+              <h1 class="ax-display-title" data-hero-stagger>
+                <span class="ax-title-outline">SYED YALISH</span>
+                <span class="ax-title-solid">HUSSAIN</span>
+              </h1>
+
+              <div class="ax-stack-rule" data-hero-stagger>
+                <span class="rule-line"></span>
+                <span class="rule-text">[ PYTHON · C++ · HTML · BSCS ]</span>
+                <span class="rule-line"></span>
+              </div>
+
+              <blockquote class="ax-bio-quote" data-hero-stagger>
+                FROM SARGODHA TO AIR UNIVERSITY E-9 — I BUILD LOGIC IN PYTHON, EXPLORE C++ &amp;
+                HTML BY NIGHT, AND DEBATE SHARP IDEAS IN A LIBERTY CITY STATE OF MIND.
+              </blockquote>
+
+              <div class="ax-portrait-switcher" data-hero-stagger>
+                <span class="switcher-label">PARTICLE_MODEL:</span>
+                <button type="button" class="chip-btn is-active" data-particle-src="assets/loading/cutout-3.png" data-magnetic>01</button>
+                <button type="button" class="chip-btn" data-particle-src="assets/loading/cutout-1.png" data-magnetic>02</button>
+                <button type="button" class="chip-btn" data-particle-src="assets/loading/cutout-2.png" data-magnetic>03</button>
+              </div>
+            </div>
+
+            <!-- Center Spacer for Split Particle Portrait -->
+            <div class="ax-hero-center" aria-hidden="true"></div>
+
+            <!-- Right Corner-Bracketed Stats Card -->
+            <aside class="ax-hero-right" data-hero-stagger>
+              <div class="stats-hud-card">
+                <span class="corner tl"></span>
+                <span class="corner tr"></span>
+                <span class="corner bl"></span>
+                <span class="corner br"></span>
+
+                <div class="stats-hud-head">
+                  <span class="stats-hud-title">OPERATOR STATS</span>
+                  <span class="stats-active-pill"><span class="pulse-dot"></span> ACTIVE</span>
+                </div>
+
+                <div class="stats-big-row">
+                  <div class="stats-metric">
+                    <div class="metric-top">
+                      <span class="metric-num">01</span>
+                      <span class="metric-idx">01</span>
+                    </div>
+                    <div class="metric-label">SEMESTER_BSCS</div>
+                    <div class="metric-bar"><span style="width: 72%"></span></div>
+                  </div>
+
+                  <div class="stats-metric">
+                    <div class="metric-top">
+                      <span class="metric-num">03+</span>
+                      <span class="metric-idx">02</span>
+                    </div>
+                    <div class="metric-label">CORE_LANGUAGES</div>
+                    <div class="metric-bar"><span style="width: 60%"></span></div>
+                  </div>
+                </div>
+
+                <dl class="stats-spec-list">
+                  <div>
+                    <dt>ORIGIN</dt>
+                    <dd>SARGODHA</dd>
+                  </div>
+                  <div>
+                    <dt>CAMPUS</dt>
+                    <dd>AIR UNI // E-9</dd>
+                  </div>
+                  <div>
+                    <dt>ALUMNI</dt>
+                    <dd>FAZAIA COLLEGES</dd>
+                  </div>
+                  <div>
+                    <dt>STACK</dt>
+                    <dd>PYTHON / C++ / HTML</dd>
+                  </div>
+                  <div>
+                    <dt>SCHEDULE</dt>
+                    <dd>ALL-NIGHTER</dd>
+                  </div>
+                </dl>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Bottom Status HUD Bar -->
+          <div class="ax-hero-bottom" data-hero-stagger>
+            <div class="ax-bottom-chips">
+              <div class="hud-chip">
+                <span class="chip-k">STATUS</span>
+                <span class="chip-v">ONLINE</span>
+              </div>
+              <div class="hud-chip">
+                <span class="chip-k">RENDERING</span>
+                <span class="chip-v">WEBGL / THREE.JS</span>
+              </div>
+              <div class="hud-chip">
+                <span class="chip-k">CORE_ID</span>
+                <span class="chip-v">SYED YALISH HUSSAIN</span>
+              </div>
+            </div>
+
+            <div class="ax-bottom-meta">
+              <a href="#contact" class="meta-block" data-magnetic>
+                <span class="meta-label">Wanna Say Hello?</span>
+                <span class="meta-val">Open Safehouse Terminal →</span>
+              </a>
+              <div class="meta-block">
+                <span class="meta-label">Local Time</span>
+                <span id="live-pkt-time" class="meta-val">Islamabad --:--</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 01 // INTERACTIVE 3D MACBOOK & NOKIA WORKSTATION -->
+        <section id="probook-stage" class="section-block probook-section">
+          <div class="container">
+            <div class="section-header" data-reveal>
+              <div>
+                <div class="section-kicker">01 // PERSONAL WORKSTATION</div>
+                <h2 class="section-heading">MacBook &amp; Nokia Desk</h2>
+              </div>
+              <div class="probook-controls">
+                <span id="probook-action-hint" class="probook-hint">
+                  WORKSTATION STANDBY — CLICK MACBOOK TO OPEN · CLICK NOKIA FOR CONTACT ME
+                </span>
+                <button id="probook-lid-toggle" type="button" class="chip-btn" data-magnetic>
+                  OPEN MACBOOK
+                </button>
+                <button id="nokia-quick-open" type="button" class="chip-btn" data-magnetic>
+                  NOKIA // CONTACT ME
+                </button>
+              </div>
+            </div>
+
+            <div class="probook-arena workstation-arena" data-reveal>
+              <canvas
+                id="workstation-canvas"
+                class="workstation-canvas"
+                aria-label="Interactive 3D MacBook Pro and Nokia E72 Workstation"
+              ></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 // THE DOSSIER -->
+        <section id="dossier" class="section-block">
+          <div class="container">
+            <div class="section-header" data-reveal>
+              <div>
+                <div class="section-kicker">02 // THE DOSSIER</div>
+                <h2 class="section-heading">Background &amp; Territory</h2>
+              </div>
+            </div>
+
+            <div class="dossier-grid">
+              <article class="editorial-card" data-reveal>
+                <p>
+                  Originally from <strong>Sargodha</strong>, I grew through
+                  <strong>Fazaia Colleges</strong> before moving to the capital for my
+                  <strong>BS in Computer Science (1st Semester)</strong> at
+                  <strong>Air University, Islamabad (E-9)</strong>.
+                </p>
+                <p>
+                  I'm a dedicated <strong>night owl</strong> — my best thinking, coding, and playlists
+                  happen when the city goes quiet and everyone else is asleep. Away from the screen,
+                  I love <strong>debating</strong> sharp ideas, chasing altitude in the
+                  <strong>mountains on bikes</strong>, and I've always loved pets (especially my
+                  <strong>German Shepherd</strong>).
+                </p>
+              </article>
+
+              <div class="dossier-facts" data-reveal>
+                <div class="fact-tile">
+                  <div class="fact-label">ORIGIN</div>
+                  <div class="fact-value">Sargodha</div>
+                  <div class="fact-sub">Home base &amp; roots</div>
+                </div>
+                <div class="fact-tile">
+                  <div class="fact-label">CURRENT HQ</div>
+                  <div class="fact-value">Air University, E-9</div>
+                  <div class="fact-sub">Islamabad · BSCS Sem 01</div>
+                </div>
+                <div class="fact-tile">
+                  <div class="fact-label">ALMA MATER</div>
+                  <div class="fact-value">Fazaia Colleges</div>
+                  <div class="fact-sub">Past academic foundation</div>
+                </div>
+                <div class="fact-tile">
+                  <div class="fact-label">ACTIVE HOURS</div>
+                  <div class="fact-value">All-Nighter</div>
+                  <div class="fact-sub">Nocturnal focus mode</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 // TECHNICAL LOADOUT -->
+        <section id="loadout" class="section-block">
+          <div class="container">
+            <div class="section-header" data-reveal>
+              <div>
+                <div class="section-kicker">03 // TECHNICAL LOADOUT</div>
+                <h2 class="section-heading">Skills &amp; Arsenal</h2>
+              </div>
+            </div>
+
+            <div class="skills-grid">
+              <article class="skill-card" data-reveal>
+                <div class="skill-head">
+                  <span class="skill-name">Python</span>
+                  <span class="skill-tier">FAIRLY GOOD</span>
+                </div>
+                <p class="skill-desc">
+                  My strongest language right now — comfortable writing clean logic, problem-solving,
+                  scripts, and building out ideas fast.
+                </p>
+                <div class="stat-track">
+                  <div class="stat-fill" data-level="78%"></div>
+                </div>
+              </article>
+
+              <article class="skill-card" data-reveal>
+                <div class="skill-head">
+                  <span class="skill-name">C++</span>
+                  <span class="skill-tier">BASIC</span>
+                </div>
+                <p class="skill-desc">
+                  Building core computer science fundamentals in first-semester BSCS — control flow,
+                  functions, and structured problem solving.
+                </p>
+                <div class="stat-track">
+                  <div class="stat-fill" data-level="45%"></div>
+                </div>
+              </article>
+
+              <article class="skill-card" data-reveal>
+                <div class="skill-head">
+                  <span class="skill-name">HTML</span>
+                  <span class="skill-tier">BASIC</span>
+                </div>
+                <p class="skill-desc">
+                  Foundational web structure and markup — now leveling up into interactive,
+                  animation-driven web experiences.
+                </p>
+                <div class="stat-track">
+                  <div class="stat-fill" data-level="50%"></div>
+                </div>
+              </article>
+
+              <article class="skill-card" data-reveal>
+                <div class="skill-head">
+                  <span class="skill-name">Debating &amp; Rhetoric</span>
+                  <span class="skill-tier">CORE TRAIT</span>
+                </div>
+                <p class="skill-desc">
+                  Sharp structured argumentation, quick thinking under pressure, and defending strong
+                  perspectives on stage or off.
+                </p>
+                <div class="stat-track">
+                  <div class="stat-fill" data-level="86%"></div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 // SAFE HOUSE & TASTES -->
+        <section id="safehouse" class="section-block">
+          <div class="container">
+            <div class="section-header" data-reveal>
+              <div>
+                <div class="section-kicker">04 // SAFE HOUSE &amp; CULTURE</div>
+                <h2 class="section-heading">What Fuels the Vibe</h2>
+              </div>
+            </div>
+
+            <div class="safehouse-grid">
+              <article class="taste-card is-wide" data-reveal>
+                <h3 class="taste-title">LIBERTY CITY RADIO // ALL GENRES</h3>
+                <h4 class="taste-heading">Late-Night Music Rotation</h4>
+
+                <div class="radio-tracks">
+                  <button
+                    type="button"
+                    class="track-btn is-active"
+                    data-track="Let It Happen"
+                    data-mood="PSYCH / HYPNOTIC"
+                    data-magnetic
+                  >
+                    <span class="track-name">Let It Happen</span>
+                    <span class="track-meta">01 · LATE NIGHT DRIVE</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="track-btn"
+                    data-track="Medusa"
+                    data-mood="DARK / ATMOSPHERIC"
+                    data-magnetic
+                  >
+                    <span class="track-name">Medusa</span>
+                    <span class="track-meta">02 · HEAVY ROTATION</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="track-btn"
+                    data-track="Stress Relief"
+                    data-mood="ALT / MOODY"
+                    data-magnetic
+                  >
+                    <span class="track-name">Stress Relief</span>
+                    <span class="track-meta">03 · MIDNIGHT SESSION</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="track-btn"
+                    data-track="Wishes"
+                    data-mood="MELODIC / NOSTALGIC"
+                    data-magnetic
+                  >
+                    <span class="track-name">Wishes</span>
+                    <span class="track-meta">04 · ANY GENRE GOES</span>
+                  </button>
+                </div>
+
+                <div class="now-playing-bar">
+                  <span>TUNED TO: <strong id="now-playing-title">Let It Happen</strong></span>
+                  <span id="now-playing-mood">PSYCH / HYPNOTIC</span>
+                </div>
+              </article>
+
+              <article class="taste-card" data-reveal>
+                <h3 class="taste-title">CINEMA</h3>
+                <h4 class="taste-heading">Noir &amp; Crime Classics</h4>
+                <div class="tag-list">
+                  <span class="tag-pill">Se7en</span>
+                  <span class="tag-pill">The Godfather</span>
+                  <span class="tag-pill">Scarface</span>
+                </div>
+              </article>
+
+              <article class="taste-card" data-reveal>
+                <h3 class="taste-title">ANIME</h3>
+                <h4 class="taste-heading">Dark Action &amp; Grit</h4>
+                <div class="tag-list">
+                  <span class="tag-pill">Chainsaw Man</span>
+                  <span class="tag-pill">Tokyo Ghoul</span>
+                </div>
+              </article>
+
+              <article class="taste-card" data-reveal>
+                <h3 class="taste-title">GAMES</h3>
+                <h4 class="taste-heading">Story-Driven Cities</h4>
+                <div class="tag-list">
+                  <span class="tag-pill">Grand Theft Auto IV</span>
+                  <span class="tag-pill">Mafia II</span>
+                </div>
+              </article>
+
+              <article class="taste-card" data-reveal>
+                <h3 class="taste-title">OFFLINE LIFE</h3>
+                <h4 class="taste-heading">Roads, Debates &amp; Loyalty</h4>
+                <div class="tag-list">
+                  <span class="tag-pill">Mountains</span>
+                  <span class="tag-pill">Bikes</span>
+                  <span class="tag-pill">German Shepherd</span>
+                  <span class="tag-pill">Debating</span>
+                  <span class="tag-pill">Night Owl</span>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 // CONTACT -->
+        <section id="contact" class="section-block">
+          <div class="container">
+            <div class="contact-box" data-reveal>
+              <div>
+                <div class="section-kicker">05 // SAFEHOUSE TERMINAL</div>
+                <h2>Next step is yours.</h2>
+                <p>
+                  Tell me what you'd like to refine next—projects, contact links, animations, or
+                  anything in the lower sections.
+                </p>
+              </div>
+              <div class="hero-cta-row">
+                <a href="#hero" class="btn-primary" data-magnetic>Back to Top</a>
+                <button type="button" class="btn-ghost" data-replay-intro data-magnetic>
+                  Replay Intro
+                </button>
+              </div>
+            </div>
+
+            <footer class="site-footer">
+              <span>SYED YALISH HUSSAIN · AIR UNIVERSITY ISLAMABAD (E-9)</span>
+              <span>SARGODHA → LIBERTY CITY</span>
+            </footer>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- =====================================================
+         FULL-SCREEN ZOOMED ORBIT WORLD (INSIDE HP PROBOOK)
+         ===================================================== -->
+    <div id="orbit-world-overlay" class="orbit-world-overlay is-hidden" aria-hidden="true">
+      <div id="orbit-world-stage" class="orbit-world-stage">
+        <div class="orbit-world-topbar">
+          <div class="orbit-world-badge">MACBOOK PRO // SYED YALISH HUSSAIN — PERSONAL WORLD</div>
+          <button id="orbit-world-exit" type="button" class="hud-pill-btn" data-magnetic>
+            EXIT SCREEN [ESC]
+          </button>
+        </div>
+
+        <div class="orbit-center-arena">
+          <!-- Glowing orbital guide rings -->
+          <div class="orbit-guide-ring ring-outer" aria-hidden="true"></div>
+          <div class="orbit-guide-ring ring-inner" aria-hidden="true"></div>
+
+          <!-- Orbiting Trait Emblems Container -->
+          <div id="orbit-ring-items" class="orbit-ring-items"></div>
+
+          <!-- Central Syed Yalish Hussain Cutout -->
+          <div class="orbit-center-cutout">
+            <img
+              src="assets/loading/cutout-1.png"
+              alt="Syed Yalish Hussain center portrait"
+            />
+          </div>
+        </div>
+
+        <!-- Bottom Selected Trait Readout -->
+        <div class="orbit-detail-dock">
+          <div id="orbit-detail-tag" class="orbit-detail-tag">01 · ACADEMICS</div>
+          <h3 id="orbit-detail-title" class="orbit-detail-title">AIR UNI E-9 // BSCS</h3>
+          <p id="orbit-detail-summary" class="orbit-detail-summary">
+            1st Semester BSCS at Air University Islamabad (E-9). Past studies at Fazaia Colleges. Originally from Sargodha.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================
+         GREEN NOKIA E72 MESSENGER MODAL ("CONTACT ME")
+         ===================================================== -->
+    <div id="nokia-modal-overlay" class="nokia-modal-overlay is-hidden" aria-hidden="true">
+      <div id="nokia-device-frame" class="nokia-handset" role="dialog" aria-label="Nokia Contact Me Messenger">
+        <div class="nokia-earpiece" aria-hidden="true"></div>
+        <div class="nokia-brand-stamp">NOKIA E72</div>
+
+        <div class="nokia-lcd-screen">
+          <div class="nokia-status-bar">
+            <span>▂▄▆█ E-9</span>
+            <span class="nokia-title">CONTACT ME</span>
+            <span>100% ▮▮▮</span>
+          </div>
+          <div id="nokia-status-line" class="nokia-subbar">MESSENGER // SYED YALISH HUSSAIN</div>
+
+          <div id="nokia-chat-log" class="nokia-chat-log">
+            <div class="nokia-msg is-incoming">
+              <div class="nokia-msg-meta">YALISH · ONLINE</div>
+              <div class="nokia-msg-body">
+                Yo! Night owl online at Air Uni E-9. Drop a message, project idea, or debate topic.
+              </div>
+            </div>
+          </div>
+
+          <div class="nokia-compose">
+            <input
+              id="nokia-sender-input"
+              type="text"
+              placeholder="YOUR NAME (OPTIONAL)"
+              maxlength="32"
+              autocomplete="off"
+            />
+            <input
+              id="nokia-msg-input"
+              type="text"
+              placeholder="TYPE MESSAGE &amp; PRESS ENTER..."
+              maxlength="180"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="nokia-softkeys">
+            <button type="button" id="nokia-send-btn">SEND</button>
+            <button type="button" id="nokia-clear-btn">CLEAR</button>
+            <button type="button" id="nokia-close-btn">EXIT [ESC]</button>
+          </div>
+        </div>
+
+        <div class="nokia-dpad-row" aria-hidden="true">
+          <span class="nokia-key-call"></span>
+          <span class="nokia-dpad"></span>
+          <span class="nokia-key-end"></span>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
