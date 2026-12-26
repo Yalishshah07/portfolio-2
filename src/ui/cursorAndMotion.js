@@ -87,34 +87,49 @@ export function initScrollAndReveals(particleCanvas) {
     });
   });
 
-  // Update [1] HOME -> [2] PROBOOK -> [3] DOSSIER -> [4] LOADOUT -> [5] SAFE HOUSE -> [6] CONTACT
+  // Update active section in floating topbar + circular scroll progress ring
   const hudLabel = document.getElementById('hud-active-section');
+  const navLinks = Array.from(document.querySelectorAll('.fnav-link[data-nav-section]'));
+  const ringEl = document.getElementById('fnav-ring-progress');
+  const ringCircumference = 113.1; // 2 * PI * 18
+
+  const updateScrollRing = () => {
+    if (!ringEl) return;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    ringEl.style.strokeDashoffset = String(ringCircumference * (1 - progress));
+  };
+  updateScrollRing();
+  lenis.on('scroll', updateScrollRing);
+  window.addEventListener('resize', updateScrollRing);
+
+  const setActiveNav = (id, label) => {
+    if (hudLabel) hudLabel.textContent = label;
+    navLinks.forEach((link) => {
+      link.classList.toggle('is-active', link.dataset.navSection === id);
+    });
+  };
+
   const sectionMap = [
     { id: '#hero', label: '[1] HOME' },
-    { id: '#probook-stage', label: '[2] PROBOOK' },
+    { id: '#probook-stage', label: '[2] DESK' },
     { id: '#dossier', label: '[3] DOSSIER' },
     { id: '#loadout', label: '[4] LOADOUT' },
-    { id: '#safehouse', label: '[5] SAFE HOUSE' },
+    { id: '#safehouse', label: '[5] CULTURE' },
     { id: '#contact', label: '[6] CONTACT' },
   ];
 
-  if (hudLabel) {
-    sectionMap.forEach((sec) => {
-      const el = document.querySelector(sec.id);
-      if (!el) return;
-      ScrollTrigger.create({
-        trigger: el,
-        start: 'top 45%',
-        end: 'bottom 45%',
-        onEnter: () => {
-          hudLabel.textContent = sec.label;
-        },
-        onEnterBack: () => {
-          hudLabel.textContent = sec.label;
-        },
-      });
+  sectionMap.forEach((sec) => {
+    const el = document.querySelector(sec.id);
+    if (!el) return;
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 45%',
+      end: 'bottom 45%',
+      onEnter: () => setActiveNav(sec.id, sec.label),
+      onEnterBack: () => setActiveNav(sec.id, sec.label),
     });
-  }
+  });
 
   // Scroll-triggered section reveals
   gsap.utils.toArray('[data-reveal]').forEach((el) => {
@@ -206,9 +221,42 @@ export function initHudMenu() {
   });
 
   window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      const isHidden = overlay.classList.contains('is-hidden');
+      setOpen(isHidden);
+      return;
+    }
     if (e.code === 'Escape' && !overlay.classList.contains('is-hidden')) {
       setOpen(false);
     }
+  });
+}
+
+/**
+ * Contact Me form handler (opens a pre-filled Gmail / mailto draft).
+ */
+export function initContactForm(targetEmail = 'yalishshah28@gmail.com') {
+  const form = document.getElementById('contact-me-form');
+  const statusEl = document.getElementById('contact-form-status');
+  if (!form) return;
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = (document.getElementById('contact-name')?.value || '').trim();
+    const email = (document.getElementById('contact-email')?.value || '').trim();
+    const message = (document.getElementById('contact-message')?.value || '').trim();
+
+    if (!name || !email || !message) {
+      if (statusEl) statusEl.textContent = 'Please fill out all fields.';
+      return;
+    }
+
+    const subject = encodeURIComponent(`Portfolio Message from ${name}`);
+    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+    window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
+    if (statusEl) statusEl.textContent = 'Opening email draft...';
+    form.reset();
   });
 }
 

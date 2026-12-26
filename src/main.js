@@ -13,12 +13,15 @@ import {
   initParticlePortraitSwitcher,
   initLiveClock,
   initMusicRotation,
+  initContactForm,
 } from './ui/cursorAndMotion.js';
 
 function initThemeToggle(particleCanvas, portraitStage) {
   const root = document.documentElement;
   const toggleBtn = document.getElementById('theme-toggle-btn');
+  const topbarBtn = document.getElementById('topbar-theme-btn');
   const labelEl = document.getElementById('theme-label');
+  const topbarLabelEl = document.getElementById('topbar-theme-label');
 
   const applyTheme = (theme) => {
     root.dataset.theme = theme;
@@ -30,6 +33,9 @@ function initThemeToggle(particleCanvas, portraitStage) {
     }
     if (labelEl) {
       labelEl.textContent = theme === 'light' ? 'DAWN' : 'NIGHT';
+    }
+    if (topbarLabelEl) {
+      topbarLabelEl.textContent = theme === 'light' ? 'Light' : 'Dark';
     }
     particleCanvas?.setTheme(theme);
     portraitStage?.setTheme(theme);
@@ -43,10 +49,13 @@ function initThemeToggle(particleCanvas, portraitStage) {
   }
   applyTheme(saved);
 
-  toggleBtn?.addEventListener('click', () => {
+  const toggle = () => {
     const next = root.dataset.theme === 'light' ? 'dark' : 'light';
     applyTheme(next);
-  });
+  };
+
+  toggleBtn?.addEventListener('click', toggle);
+  topbarBtn?.addEventListener('click', toggle);
 }
 
 function initAudioControls(audio) {
@@ -120,11 +129,15 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   nokiaQuickBtn?.addEventListener('click', () => nokia.open());
+  document.querySelectorAll('[data-open-nokia]').forEach((btn) => {
+    btn.addEventListener('click', () => nokia.open());
+  });
 
   initHudMenu();
   initParticlePortraitSwitcher(portraitStage);
   initLiveClock();
   initMusicRotation();
+  initContactForm('yalishshah28@gmail.com');
 
   const intro = new IntroController(audio, () => {
     document.body.classList.remove('intro-locked');

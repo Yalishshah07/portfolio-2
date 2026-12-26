@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import * as THREE from 'three';
 
 /**
  * Full-viewport Three.js GLSL FBM Smoke Shader backdrop.
@@ -31,8 +31,14 @@ export class SmokeBackdrop {
       antialias: false,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    // Render volumetric smoke at half resolution (smoothly upscaled by CSS) for ~4x faster GPU fill
+    this.renderScale = 0.5;
+    this.renderer.setPixelRatio(1);
+    this.renderer.setSize(
+      Math.max(1, Math.floor(window.innerWidth * this.renderScale)),
+      Math.max(1, Math.floor(window.innerHeight * this.renderScale)),
+      false
+    );
 
     const isLight = document.documentElement.dataset.theme === 'light';
     const geometry = new THREE.PlaneGeometry(2, 2);
@@ -82,7 +88,7 @@ export class SmokeBackdrop {
           float v = 0.0;
           float a = 0.5;
           mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-          for (int i = 0; i < 5; i++) {
+          for (int i = 0; i < 3; i++) {
             v += a * noise(p);
             p = rot * p * 2.02;
             a *= 0.5;
@@ -151,14 +157,18 @@ export class SmokeBackdrop {
 
     window.addEventListener('resize', () => {
       if (!this.renderer || !this.material) return;
-      this.renderer.setSize(window.innerWidth, window.innerHeight);
+      this.renderer.setSize(
+        Math.max(1, Math.floor(window.innerWidth * this.renderScale)),
+        Math.max(1, Math.floor(window.innerHeight * this.renderScale)),
+        false
+      );
       this.material.uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
     });
   }
 
   animate = () => {
     requestAnimationFrame(this.animate);
-    if (!this.renderer || !this.material) return;
+    if (document.hidden || !this.renderer || !this.material) return;
 
     this.mouse.lerp(this.targetMouse, 0.04);
     this.material.uniforms.uMouse.value.copy(this.mouse);
@@ -197,7 +207,8 @@ export class BloodDripCanvas {
   }
 
   resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Cap DPR to 1 for crisp soft rivulets with up to 4x less fill work on HiDPI screens
+    const dpr = 1;
     this.width = window.innerWidth;
     this.height = window.innerHeight;
     this.canvas.width = Math.floor(this.width * dpr);
@@ -239,6 +250,7 @@ export class BloodDripCanvas {
 
   animate = () => {
     requestAnimationFrame(this.animate);
+    if (document.hidden) return;
     const ctx = this.ctx;
     if (!ctx) return;
 

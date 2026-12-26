@@ -1,4 +1,4 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import * as THREE from 'three';
 
 /**
  * Renders the user's GTA IV cutout (`cutout-3.png` by default — gun & cash duffel bag)
@@ -19,6 +19,7 @@ export class ParticlePortraitStage {
     this.clock = new THREE.Clock();
     this.entranceProgress = 0;
     this.isActive = false;
+    this.isVisible = true;
 
     this.initThree();
     this.bindEvents();
@@ -38,10 +39,10 @@ export class ParticlePortraitStage {
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       alpha: true,
-      antialias: true,
+      antialias: false,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.setSize(width, height, false);
   }
 
@@ -61,9 +62,10 @@ export class ParticlePortraitStage {
       this.material?.dispose();
     }
 
-    // Sample the cutout at high detail (16:9 aspect ratio)
-    const sampleW = 288;
-    const sampleH = 162;
+    // Sample the cutout adaptively for sharp detail with much lower GPU vertex load
+    const isMobile = window.innerWidth < 768;
+    const sampleW = isMobile ? 156 : 216;
+    const sampleH = isMobile ? 88 : 122;
     const offscreen = document.createElement('canvas');
     offscreen.width = sampleW;
     offscreen.height = sampleH;
@@ -151,7 +153,7 @@ export class ParticlePortraitStage {
       blending: THREE.NormalBlending,
       uniforms: {
         uTime: { value: 0 },
-        uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio, 1.5) },
         uMouse: { value: new THREE.Vector2(0, 0) },
         uAssemble: { value: 0 },
         uIsLight: { value: document.documentElement.dataset.theme === 'light' ? 1.0 : 0.0 },
@@ -278,14 +280,25 @@ export class ParticlePortraitStage {
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(width, height, false);
       if (this.material) {
-        this.material.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2);
+        this.material.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 1.5);
       }
     });
+
+    if ('IntersectionObserver' in window) {
+      const target = this.canvas.closest('section') || this.canvas;
+      this.visibilityObserver = new IntersectionObserver(
+        (entries) => {
+          this.isVisible = entries.some((entry) => entry.isIntersecting);
+        },
+        { rootMargin: '120px' }
+      );
+      this.visibilityObserver.observe(target);
+    }
   }
 
   animate = () => {
     requestAnimationFrame(this.animate);
-    if (!this.renderer || !this.scene || !this.camera) return;
+    if (document.hidden || !this.isVisible || !this.renderer || !this.scene || !this.camera) return;
 
     const elapsed = this.clock.getElapsedTime();
     this.mouse.lerp(this.targetMouse, 0.06);

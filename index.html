@@ -12,6 +12,8 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preload" as="image" href="assets/loading/cutout-3.png" />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500;600&display=swap"
@@ -157,46 +159,82 @@
     </div>
 
     <!-- =====================================================
-         FIXED MINIMAL HUD TOPBAR + COMMAND DRAWER
+         FLOATING TOP NAVIGATION BAR
          ===================================================== -->
-    <header class="hud-topbar">
-      <a href="#hero" class="hud-brand" data-magnetic>Yalish</a>
+    <header class="hud-topbar" aria-label="Primary Navigation">
+      <nav class="floating-nav-bar">
+        <!-- Left: Avatar + Scroll Progress Ring + Brand -->
+        <a href="#hero" class="fnav-brand" data-magnetic aria-label="Back to top">
+          <span class="fnav-avatar-wrap">
+            <svg class="fnav-progress-ring" viewBox="0 0 40 40" aria-hidden="true">
+              <circle class="fnav-ring-track" cx="20" cy="20" r="18" />
+              <circle id="fnav-ring-progress" class="fnav-ring-fill" cx="20" cy="20" r="18" />
+            </svg>
+            <img src="assets/loading/cutout-1.png" alt="Syed Yalish Hussain" class="fnav-avatar-img" />
+          </span>
+          <span class="fnav-brand-text">SYH</span>
+        </a>
 
-      <div class="hud-top-right">
-        <button
-          id="nav-audio-btn"
-          type="button"
-          class="hud-wave-btn"
-          title="Toggle Background Music"
-          aria-label="Toggle Background Music"
-          data-magnetic
-        >
-          <svg class="wave-svg" viewBox="0 0 36 16" fill="none" aria-hidden="true">
-            <path
-              d="M2 8 Q 6 2, 10 8 T 18 8 T 26 8 T 34 8"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-            />
-          </svg>
-          <span class="audio-label sr-only">AUDIO ON</span>
-        </button>
+        <!-- Center: Inline Section Links -->
+        <div class="fnav-links" role="tablist" aria-label="Sections">
+          <a href="#hero" class="fnav-link is-active" data-nav-section="#hero">Hero</a>
+          <a href="#probook-stage" class="fnav-link" data-nav-section="#probook-stage">Desk</a>
+          <a href="#dossier" class="fnav-link" data-nav-section="#dossier">Dossier</a>
+          <a href="#loadout" class="fnav-link" data-nav-section="#loadout">Loadout</a>
+          <a href="#safehouse" class="fnav-link" data-nav-section="#safehouse">Culture</a>
+          <a href="#contact" class="fnav-link" data-nav-section="#contact">Contact</a>
+        </div>
 
-        <div class="hud-nav-pill">
-          <span id="hud-active-section" class="hud-nav-label">[1] HOME</span>
+        <!-- Right: Audio + Theme Pill + Index Ctrl K -->
+        <div class="fnav-actions">
+          <button
+            id="nav-audio-btn"
+            type="button"
+            class="hud-wave-btn"
+            title="Toggle Background Music"
+            aria-label="Toggle Background Music"
+          >
+            <svg class="wave-svg" viewBox="0 0 36 16" fill="none" aria-hidden="true">
+              <path
+                d="M2 8 Q 6 2, 10 8 T 18 8 T 26 8 T 34 8"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span class="audio-label sr-only">AUDIO ON</span>
+          </button>
+
+          <button
+            id="topbar-theme-btn"
+            type="button"
+            class="fnav-pill-btn fnav-theme-btn"
+            title="Toggle Dark / Light Theme"
+            aria-label="Toggle Theme"
+          >
+            <span class="fnav-theme-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <path d="M12 2c.7 3.2-1 5.2-1.8 6.4-.8 1.2-1.4 2.1-1.4 3.6a3.2 3.2 0 0 0 6.4 0c0-.9-.3-1.7-.7-2.4 1.8 1.2 3 3.2 3 5.5A5.5 5.5 0 0 1 12 20.6 5.5 5.5 0 0 1 6.5 15.1c0-3.4 2.4-6.2 4.3-8.7C11.4 5.5 11.9 3.8 12 2Z" />
+              </svg>
+            </span>
+            <span id="topbar-theme-label">Dark</span>
+          </button>
+
           <button
             id="hud-menu-toggle"
             type="button"
-            class="hud-grid-btn"
+            class="fnav-pill-btn fnav-index-btn"
             aria-expanded="false"
             aria-controls="hud-command-menu"
-            aria-label="Open Navigation Menu"
-            data-magnetic
+            aria-label="Open Navigation Index"
           >
-            <span></span><span></span><span></span><span></span>
+            <strong>Index</strong>
+            <kbd>Ctrl K</kbd>
           </button>
         </div>
-      </div>
+
+        <span id="hud-active-section" class="sr-only">[1] HOME</span>
+      </nav>
     </header>
 
     <!-- HUD Command Menu Overlay -->
@@ -619,29 +657,119 @@
           </div>
         </section>
 
-        <!-- 04 // CONTACT -->
+        <!-- 05 // CONTACT ME -->
         <section id="contact" class="section-block">
           <div class="container">
-            <div class="contact-box" data-reveal>
-              <div>
-                <div class="section-kicker">05 // SAFEHOUSE TERMINAL</div>
-                <h2>Next step is yours.</h2>
+            <div class="contact-box contact-box-grid" data-reveal>
+              <div class="contact-info-col">
+                <div class="section-kicker">05 // CONTACT ME</div>
+                <h2>Let's connect.</h2>
                 <p>
-                  Tell me what you'd like to refine next—projects, contact links, animations, or
-                  anything in the lower sections.
+                  Available for late-night builds, CS collaborations, debates, or just saying hello
+                  from Islamabad. Reach out directly through any channel below.
                 </p>
+
+                <!-- Social Contact Links (replace placeholders with your real URLs/email) -->
+                <div class="contact-socials" aria-label="Social Links">
+                  <a
+                    href="https://www.linkedin.com/in/syed-yalish-hussain-41aba3457/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="social-link-card"
+                    data-magnetic
+                  >
+                    <span class="social-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                        <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14Zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75ZM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68Zm1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+                      </svg>
+                    </span>
+                    <span class="social-meta">
+                      <span class="social-label">LinkedIn</span>
+                      <span class="social-handle">in/syed-yalish-hussain</span>
+                    </span>
+                    <span class="social-arrow" aria-hidden="true">↗</span>
+                  </a>
+
+                  <a
+                    href="https://www.instagram.com/yalish_not"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="social-link-card"
+                    data-magnetic
+                  >
+                    <span class="social-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2" width="20" height="20" rx="5" />
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z" />
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                      </svg>
+                    </span>
+                    <span class="social-meta">
+                      <span class="social-label">Instagram</span>
+                      <span class="social-handle">@yalish_not</span>
+                    </span>
+                    <span class="social-arrow" aria-hidden="true">↗</span>
+                  </a>
+
+                  <a
+                    href="mailto:yalishshah28@gmail.com"
+                    class="social-link-card"
+                    data-magnetic
+                  >
+                    <span class="social-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2" />
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                      </svg>
+                    </span>
+                    <span class="social-meta">
+                      <span class="social-label">Gmail</span>
+                      <span class="social-handle">yalishshah28@gmail.com</span>
+                    </span>
+                    <span class="social-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </div>
+
+                <div class="hero-cta-row">
+                  <button type="button" class="btn-ghost" data-open-nokia data-magnetic>
+                    Open Nokia Messenger
+                  </button>
+                  <button type="button" class="btn-ghost" data-replay-intro data-magnetic>
+                    Replay Intro
+                  </button>
+                </div>
               </div>
-              <div class="hero-cta-row">
-                <a href="#hero" class="btn-primary" data-magnetic>Back to Top</a>
-                <button type="button" class="btn-ghost" data-replay-intro data-magnetic>
-                  Replay Intro
-                </button>
-              </div>
+
+              <!-- Interactive Contact Me Form -->
+              <form id="contact-me-form" class="contact-form" novalidate>
+                <div class="contact-form-title">SEND A MESSAGE</div>
+                <label class="contact-field">
+                  <span>NAME</span>
+                  <input id="contact-name" type="text" placeholder="Your name" required maxlength="60" />
+                </label>
+                <label class="contact-field">
+                  <span>EMAIL</span>
+                  <input id="contact-email" type="email" placeholder="you@example.com" required maxlength="100" />
+                </label>
+                <label class="contact-field">
+                  <span>MESSAGE</span>
+                  <textarea id="contact-message" rows="4" placeholder="Project idea, collab, or say hi..." required maxlength="800"></textarea>
+                </label>
+                <div class="contact-form-actions">
+                  <button type="submit" class="btn-primary" data-magnetic>Send via Gmail</button>
+                  <span id="contact-form-status" class="contact-form-status" aria-live="polite"></span>
+                </div>
+              </form>
             </div>
 
             <footer class="site-footer">
               <span>SYED YALISH HUSSAIN · AIR UNIVERSITY ISLAMABAD (E-9)</span>
-              <span>SARGODHA → LIBERTY CITY</span>
+              <div class="footer-links">
+                <a href="https://www.linkedin.com/in/syed-yalish-hussain-41aba3457/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                <a href="https://www.instagram.com/yalish_not" target="_blank" rel="noopener noreferrer">Instagram</a>
+                <a href="mailto:yalishshah28@gmail.com">Gmail</a>
+                <a href="#hero">Back to Top ↑</a>
+              </div>
             </footer>
           </div>
         </section>

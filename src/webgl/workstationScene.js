@@ -5,10 +5,10 @@ import gsap from 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js';
 
 /**
  * Interactive 3D Workstation Scene:
- * - Left/Center: MacBook Pro M3 16" (Space Black) with animated hinged lid,
+ * - Left/Center: MacBook Pro M3 16" (Silver) with animated hinged lid,
  *   live CanvasTexture screen showing Syed Yalish Hussain + spinning trait pills,
  *   and M3 Space Black wallpaper (`ZbkxTwJvUxtZsLy.png`).
- * - Right side: Real 3D Nokia E72 (`Nokia_E72.obj`) with its textures; clicking it
+ * - Right side: Real 3D Nokia E72 (`Nokia_E72.obj`) in White Edition finish; clicking it
  *   opens the Green Nokia Messenger ("CONTACT ME").
  */
 export class WorkstationScene {
@@ -21,6 +21,8 @@ export class WorkstationScene {
     this.onStateChange = onStateChange;
 
     this.isMacOpen = false;
+    this.isVisible = true;
+    this.screenNeedsStaticDraw = true;
     this.hoveredTarget = null;
     this.pointer = new THREE.Vector2(-99, -99);
     this.targetTilt = new THREE.Vector2(0, 0);
@@ -57,24 +59,31 @@ export class WorkstationScene {
       antialias: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.setSize(width, height, false);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.15;
+    this.renderer.toneMappingExposure = 1.22;
 
-    // Studio Lighting
-    const ambient = new THREE.AmbientLight(0xd8dde8, 0.9);
+    // Studio Lighting (tuned so silver MacBook & white Nokia stand out clearly)
+    const ambient = new THREE.AmbientLight(0xeef2f8, 1.15);
     this.scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xfff4e0, 2.3);
+    const hemiLight = new THREE.HemisphereLight(0xf3f6fc, 0x2a2e38, 0.95);
+    this.scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff6e8, 2.4);
     keyLight.position.set(4.5, 7.5, 5.5);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 20;
     this.scene.add(keyLight);
+
+    const frontFillLight = new THREE.DirectionalLight(0xe8eef8, 0.9);
+    frontFillLight.position.set(-2.5, 3.2, 6.0);
+    this.scene.add(frontFillLight);
 
     const rimLight = new THREE.DirectionalLight(0xe5a93b, 1.45);
     rimLight.position.set(-5.0, 3.8, -4.0);
@@ -119,9 +128,11 @@ export class WorkstationScene {
     this.screenCtx = this.screenCanvas.getContext('2d');
 
     this.wallpaperImg = new Image();
+    this.wallpaperImg.onload = () => { this.screenNeedsStaticDraw = true; };
     this.wallpaperImg.src = 'assets/models/macbook/textures/ZbkxTwJvUxtZsLy.png';
 
     this.cutoutImg = new Image();
+    this.cutoutImg.onload = () => { this.screenNeedsStaticDraw = true; };
     this.cutoutImg.src = 'assets/loading/cutout-1.png';
 
     this.screenTex = new THREE.CanvasTexture(this.screenCanvas);
@@ -146,6 +157,9 @@ export class WorkstationScene {
 
   updateScreenTexture() {
     if (!this.screenCtx || !this.screenTex) return;
+    // Skip expensive 1024x640 CPU->GPU texture uploads when lid is closed
+    if (!this.isMacOpen && !this.screenNeedsStaticDraw) return;
+    this.screenNeedsStaticDraw = false;
     const ctx = this.screenCtx;
     const W = this.screenCanvas.width;
     const H = this.screenCanvas.height;
@@ -248,7 +262,7 @@ export class WorkstationScene {
   }
 
   /**
-   * Build the 3D MacBook Pro M3 16" (Space Black) with unibody deck, keyboard,
+   * Build the 3D MacBook Pro M3 16" (Silver) with unibody deck, keyboard,
    * Force Touch trackpad, notch bezel, Apple lid logo, and animated hinge.
    */
   buildMacBookProM3() {
@@ -256,25 +270,30 @@ export class WorkstationScene {
     this.macGroup.position.set(-0.48, 0, 0.15);
     this.deskGroup.add(this.macGroup);
 
-    const spaceBlackMat = new THREE.MeshStandardMaterial({
-      color: 0x1e2026,
-      metalness: 0.82,
-      roughness: 0.28,
+    const silverBodyMat = new THREE.MeshStandardMaterial({
+      color: 0xdce1e8,
+      metalness: 0.42,
+      roughness: 0.34,
     });
     const darkMetalMat = new THREE.MeshStandardMaterial({
-      color: 0x101116,
-      metalness: 0.55,
-      roughness: 0.45,
+      color: 0x262930,
+      metalness: 0.35,
+      roughness: 0.48,
+    });
+    const hingeMetalMat = new THREE.MeshStandardMaterial({
+      color: 0x9aa2b0,
+      metalness: 0.45,
+      roughness: 0.35,
     });
     const keycapMat = new THREE.MeshStandardMaterial({
-      color: 0x0b0c10,
-      metalness: 0.2,
-      roughness: 0.58,
+      color: 0x1d2026,
+      metalness: 0.18,
+      roughness: 0.56,
     });
     const trackpadMat = new THREE.MeshStandardMaterial({
-      color: 0x191b21,
-      metalness: 0.72,
-      roughness: 0.22,
+      color: 0xc6cdd6,
+      metalness: 0.38,
+      roughness: 0.28,
     });
 
     const W = 3.25;
@@ -283,7 +302,7 @@ export class WorkstationScene {
 
     // 1. Lower Unibody Base
     const baseGeo = new RoundedBoxGeometry(W, baseH, D, 4, 0.032);
-    const baseMesh = new THREE.Mesh(baseGeo, spaceBlackMat);
+    const baseMesh = new THREE.Mesh(baseGeo, silverBodyMat);
     baseMesh.position.y = baseH / 2;
     baseMesh.castShadow = true;
     baseMesh.receiveShadow = true;
@@ -296,14 +315,14 @@ export class WorkstationScene {
     wellMesh.position.set(0, baseH - 0.002, -0.34);
     this.macGroup.add(wellMesh);
 
-    // Individual key rows for authentic MacBook Pro M3 look
+    // Individual key rows for authentic MacBook Pro M3 look (shared geometries for fewer allocations)
+    const keyGeo = new RoundedBoxGeometry(0.145, 0.014, 0.12, 1, 0.004);
+    const spacebarGeo = new RoundedBoxGeometry(0.76, 0.014, 0.12, 1, 0.004);
     for (let row = 0; row < 6; row++) {
       const cols = row === 5 ? 9 : 14;
       for (let col = 0; col < cols; col++) {
-        let kw = 0.145;
-        if (row === 5 && col === 4) kw = 0.76; // Spacebar
-        const kGeo = new RoundedBoxGeometry(kw, 0.014, 0.12, 1, 0.004);
-        const kMesh = new THREE.Mesh(kGeo, keycapMat);
+        const isSpacebar = row === 5 && col === 4;
+        const kMesh = new THREE.Mesh(isSpacebar ? spacebarGeo : keyGeo, keycapMat);
         const totalSpan = 2.3;
         const kx =
           row === 5
@@ -332,7 +351,7 @@ export class WorkstationScene {
     // Rear Clutch Hinge
     const hingeGeo = new THREE.CylinderGeometry(0.036, 0.036, 2.55, 20);
     hingeGeo.rotateZ(Math.PI / 2);
-    const hingeMesh = new THREE.Mesh(hingeGeo, darkMetalMat);
+    const hingeMesh = new THREE.Mesh(hingeGeo, hingeMetalMat);
     hingeMesh.position.set(0, baseH, -D / 2 + 0.06);
     this.macGroup.add(hingeMesh);
 
@@ -345,7 +364,7 @@ export class WorkstationScene {
 
     const lidThickness = 0.042;
     const lidGeo = new RoundedBoxGeometry(W, D, lidThickness, 4, 0.02);
-    const lidMesh = new THREE.Mesh(lidGeo, spaceBlackMat);
+    const lidMesh = new THREE.Mesh(lidGeo, silverBodyMat);
     lidMesh.position.set(0, D / 2, 0);
     lidMesh.castShadow = true;
     this.lidPivot.add(lidMesh);
@@ -388,11 +407,11 @@ export class WorkstationScene {
     logoGroup.position.set(0, D / 2, -lidThickness / 2 - 0.003);
     logoGroup.rotation.y = Math.PI;
     const appleMat = new THREE.MeshStandardMaterial({
-      color: 0x08090c,
-      metalness: 0.95,
-      roughness: 0.08,
+      color: 0x4b5563,
+      metalness: 0.65,
+      roughness: 0.22,
       emissive: 0xe5a93b,
-      emissiveIntensity: 0.14,
+      emissiveIntensity: 0.12,
     });
     const appleBody = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 24), appleMat);
     appleBody.scale.set(0.95, 1.08, 0.06);
@@ -416,7 +435,7 @@ export class WorkstationScene {
     const texLoader = new THREE.TextureLoader();
     const baseTexPath = 'assets/models/nokia/source/model/textures/';
 
-    const diffuse = texLoader.load(`${baseTexPath}Zodium Black.png`);
+    const diffuse = texLoader.load(`${baseTexPath}White Edition.png`);
     diffuse.colorSpace = THREE.SRGBColorSpace;
     const normalMap = texLoader.load(`${baseTexPath}Normal.png`);
     const metalMap = texLoader.load(`${baseTexPath}Metallic.png`);
@@ -427,8 +446,10 @@ export class WorkstationScene {
       normalMap,
       metalnessMap: metalMap,
       aoMap,
-      metalness: 0.72,
-      roughness: 0.34,
+      metalness: 0.28,
+      roughness: 0.42,
+      emissive: 0x262a26,
+      emissiveIntensity: 0.18,
     });
 
     const loader = new OBJLoader();
@@ -514,6 +535,7 @@ export class WorkstationScene {
   closeMacBook() {
     if (!this.isMacOpen) return;
     this.isMacOpen = false;
+    this.screenNeedsStaticDraw = true;
     gsap.to(this.lidPivot.rotation, {
       x: Math.PI / 2,
       duration: 1.0,
@@ -613,11 +635,21 @@ export class WorkstationScene {
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(width, height, false);
     });
+
+    if ('IntersectionObserver' in window) {
+      this.visibilityObserver = new IntersectionObserver(
+        (entries) => {
+          this.isVisible = entries.some((entry) => entry.isIntersecting);
+        },
+        { rootMargin: '150px' }
+      );
+      this.visibilityObserver.observe(this.canvas);
+    }
   }
 
   animate = () => {
     requestAnimationFrame(this.animate);
-    if (!this.renderer || !this.scene || !this.camera) return;
+    if (document.hidden || !this.isVisible || !this.renderer || !this.scene || !this.camera) return;
 
     const elapsed = this.clock.getElapsedTime();
     this.currentTilt.lerp(this.targetTilt, 0.06);
