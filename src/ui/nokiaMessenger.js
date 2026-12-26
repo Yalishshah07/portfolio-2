@@ -19,7 +19,56 @@ export class NokiaMessenger {
 
     this.isOpen = false;
     this.audioCtx = null;
+    this.storageKey = 'yalish:nokia_messages';
+    this.messages = [];
+    this.loadSavedMessages();
     this.bindEvents();
+  }
+
+  loadSavedMessages() {
+    try {
+      const raw = localStorage.getItem(this.storageKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        this.messages = parsed;
+        parsed.forEach((msg) => this.appendMessageBubble(msg));
+      }
+    } catch {
+      this.messages = [];
+    }
+  }
+
+  saveMessages() {
+    try {
+      localStorage.setItem(this.storageKey, JSON.stringify(this.messages.slice(-100)));
+    } catch {
+      // Ignore storage errors (e.g. private browsing quota)
+    }
+  }
+
+  appendMessageBubble({ sender, text, timeLabel, incoming }) {
+    if (!this.messagesEl) return;
+    const bubble = document.createElement('div');
+    bubble.className = `nokia-msg ${incoming ? 'is-incoming' : 'is-outgoing'}`;
+    bubble.innerHTML = `
+      <div class="nokia-msg-meta">${this.escapeHtml(sender)} · ${this.escapeHtml(timeLabel)}</div>
+      <div class="nokia-msg-body">${this.escapeHtml(text)}</div>
+    `;
+    this.messagesEl.appendChild(bubble);
+    this.messagesEl.scrollTop = this.messagesEl.scrollHeight;
+  }
+
+  formatNow() {
+    try {
+      return new Intl.DateTimeFormat('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        month: 'short',
+        day: 'numeric',
+      }).format(new Date()).toUpperCase();
+    } catch {
+      return 'SAVED';
+    }
   }
 
   playNokiaTone(freq = 1240, duration = 0.055) {
@@ -119,30 +168,32 @@ export class NokiaMessenger {
 
     this.playMessageChime();
 
-    const bubble = document.createElement('div');
-    bubble.className = 'nokia-msg is-outgoing';
-    bubble.innerHTML = `
-      <div class="nokia-msg-meta">${this.escapeHtml(sender.toUpperCase())} · NOW</div>
-      <div class="nokia-msg-body">${this.escapeHtml(text)}</div>
-    `;
-    this.messagesEl?.appendChild(bubble);
+    const outgoing = {
+      sender: sender.toUpperCase(),
+      text,
+      timeLabel: this.formatNow(),
+      incoming: false,
+    };
+    this.messages.push(outgoing);
+    this.saveMessages();
+    this.appendMessageBubble(outgoing);
 
     if (this.msgInput) this.msgInput.value = '';
-    if (this.statusEl) this.statusEl.textContent = 'MSG LOGGED ON LIBERTY NET';
-    if (this.messagesEl) this.messagesEl.scrollTop = this.messagesEl.scrollHeight;
+    if (this.statusEl) this.statusEl.textContent = `SAVED (${this.messages.filter((m) => !m.incoming).length} IN INBOX)`;
 
     // Auto-reply from Syed Yalish Hussain
     window.setTimeout(() => {
       if (!this.isOpen) return;
       this.playNokiaTone(1560, 0.07);
-      const reply = document.createElement('div');
-      reply.className = 'nokia-msg is-incoming';
-      reply.innerHTML = `
-        <div class="nokia-msg-meta">YALISH · AUTO</div>
-        <div class="nokia-msg-body">Got it, ${this.escapeHtml(sender)}. Catch me awake late night at Air Uni E-9 or drop your socials next.</div>
-      `;
-      this.messagesEl?.appendChild(reply);
-      if (this.messagesEl) this.messagesEl.scrollTop = this.messagesEl.scrollHeight;
+      const reply = {
+        sender: 'YALISH',
+        text: `Got it, ${sender}. Catch me awake late night at Air Uni E-9 or drop your socials next.`,
+        timeLabel: 'AUTO',
+        incoming: true,
+      };
+      this.messages.push(reply);
+      this.saveMessages();
+      this.appendMessageBubble(reply);
     }, 650);
   }
 

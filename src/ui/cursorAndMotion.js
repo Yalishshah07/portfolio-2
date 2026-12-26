@@ -281,6 +281,10 @@ export function initToothlessProjectModals() {
 
   const shots = [
     {
+      src: 'assets/projects/toothless/night-fury-sleep.png',
+      caption: 'Night Fury — Idle Sleep Mode (Saves CPU)',
+    },
+    {
       src: 'assets/projects/toothless/night-fury-arcade.png',
       caption: 'Toothless Studio — Night Fury Arcade Desktop App',
     },
@@ -295,10 +299,6 @@ export function initToothlessProjectModals() {
     {
       src: 'assets/projects/toothless/night-fury-peek.png',
       caption: 'Night Fury — Edge-Peeking Screen Pet',
-    },
-    {
-      src: 'assets/projects/toothless/night-fury-sleep.png',
-      caption: 'Night Fury — Idle Sleep Mode (Saves CPU)',
     },
     {
       src: 'assets/projects/toothless/light-fury-peek.png',
