@@ -240,9 +240,12 @@ export function initHudMenu() {
 export function initContactForm(targetEmail = 'yalishshah28@gmail.com') {
   const form = document.getElementById('contact-me-form');
   const statusEl = document.getElementById('contact-form-status');
+  const submitBtn = form?.querySelector('button[type="submit"]');
   if (!form) return;
 
-  form.addEventListener('submit', (e) => {
+  const WEB3FORMS_KEY = 'b62588a9-65aa-4c1e-b28e-c8b7d9686b39';
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = (document.getElementById('contact-name')?.value || '').trim();
     const email = (document.getElementById('contact-email')?.value || '').trim();
@@ -253,11 +256,35 @@ export function initContactForm(targetEmail = 'yalishshah28@gmail.com') {
       return;
     }
 
-    const subject = encodeURIComponent(`Portfolio Message from ${name}`);
-    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
-    window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
-    if (statusEl) statusEl.textContent = 'Opening email draft...';
-    form.reset();
+    if (submitBtn) submitBtn.disabled = true;
+    if (statusEl) statusEl.textContent = 'Sending message...';
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `Portfolio Contact from ${name}`,
+          from_name: name,
+          email,
+          replyto: email,
+          message,
+          to: targetEmail,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data?.success) {
+        if (statusEl) statusEl.textContent = 'Message sent! I will get back to you soon.';
+        form.reset();
+      } else {
+        if (statusEl) statusEl.textContent = data?.message || 'Could not send — try emailing directly.';
+      }
+    } catch {
+      if (statusEl) statusEl.textContent = 'Network error — please try again.';
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 }
 

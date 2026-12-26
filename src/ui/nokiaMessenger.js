@@ -20,6 +20,7 @@ export class NokiaMessenger {
     this.isOpen = false;
     this.audioCtx = null;
     this.storageKey = 'yalish:nokia_messages';
+    this.web3FormsKey = 'b62588a9-65aa-4c1e-b28e-c8b7d9686b39';
     this.messages = [];
     this.loadSavedMessages();
     this.bindEvents();
@@ -179,7 +180,16 @@ export class NokiaMessenger {
     this.appendMessageBubble(outgoing);
 
     if (this.msgInput) this.msgInput.value = '';
-    if (this.statusEl) this.statusEl.textContent = `SAVED (${this.messages.filter((m) => !m.incoming).length} IN INBOX)`;
+    if (this.statusEl) this.statusEl.textContent = 'SENDING TO YALISH...';
+
+    // Forward message to Yalish's inbox via Web3Forms
+    this.sendToInbox(sender, text).then((delivered) => {
+      if (this.statusEl) {
+        this.statusEl.textContent = delivered
+          ? `DELIVERED (${this.messages.filter((m) => !m.incoming).length} IN INBOX)`
+          : 'SAVED LOCALLY (RETRY LATER)';
+      }
+    });
 
     // Auto-reply from Syed Yalish Hussain
     window.setTimeout(() => {
@@ -195,6 +205,27 @@ export class NokiaMessenger {
       this.saveMessages();
       this.appendMessageBubble(reply);
     }, 650);
+  }
+
+  async sendToInbox(sender, text) {
+    if (!this.web3FormsKey) return false;
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: this.web3FormsKey,
+          subject: `Nokia E72 Message from ${sender}`,
+          from_name: sender,
+          message: text,
+          source: 'Portfolio Nokia E72 Messenger',
+        }),
+      });
+      const data = await res.json();
+      return Boolean(res.ok && data?.success);
+    } catch {
+      return false;
+    }
   }
 
   escapeHtml(str) {
