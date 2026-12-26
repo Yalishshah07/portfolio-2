@@ -179,6 +179,7 @@
         <div class="fnav-links" role="tablist" aria-label="Sections">
           <a href="#hero" class="fnav-link is-active" data-nav-section="#hero">Hero</a>
           <a href="#probook-stage" class="fnav-link" data-nav-section="#probook-stage">Desk</a>
+          <a href="#projects" class="fnav-link" data-nav-section="#projects">Project</a>
           <a href="#dossier" class="fnav-link" data-nav-section="#dossier">Dossier</a>
           <a href="#loadout" class="fnav-link" data-nav-section="#loadout">Loadout</a>
           <a href="#safehouse" class="fnav-link" data-nav-section="#safehouse">Culture</a>
@@ -247,10 +248,11 @@
         <nav class="hud-menu-links" aria-label="Section Directory">
           <a href="#hero" data-menu-link data-magnetic><span>[1]</span> HOME</a>
           <a href="#probook-stage" data-menu-link data-magnetic><span>[2]</span> MACBOOK &amp; NOKIA</a>
-          <a href="#dossier" data-menu-link data-magnetic><span>[3]</span> THE DOSSIER</a>
-          <a href="#loadout" data-menu-link data-magnetic><span>[4]</span> TECHNICAL LOADOUT</a>
-          <a href="#safehouse" data-menu-link data-magnetic><span>[5]</span> SAFE HOUSE &amp; CULTURE</a>
-          <a href="#contact" data-menu-link data-magnetic><span>[6]</span> CONTACT TERMINAL</a>
+          <a href="#projects" data-menu-link data-magnetic><span>[3]</span> LATEST PROJECT</a>
+          <a href="#dossier" data-menu-link data-magnetic><span>[4]</span> THE DOSSIER</a>
+          <a href="#loadout" data-menu-link data-magnetic><span>[5]</span> TECHNICAL LOADOUT</a>
+          <a href="#safehouse" data-menu-link data-magnetic><span>[6]</span> SAFE HOUSE &amp; CULTURE</a>
+          <a href="#contact" data-menu-link data-magnetic><span>[7]</span> CONTACT TERMINAL</a>
         </nav>
         <div class="hud-menu-footer">
           <button type="button" class="chip-btn" data-replay-intro data-magnetic>
@@ -427,12 +429,81 @@
           </div>
         </section>
 
-        <!-- 02 // THE DOSSIER -->
+        <!-- 02 // LATEST PROJECT -->
+        <section id="projects" class="section-block">
+          <div class="container">
+            <div class="section-header" data-reveal>
+              <div>
+                <div class="section-kicker">02 // LATEST PROJECT</div>
+                <h2 class="section-heading">Toothless — AI Study Companion</h2>
+              </div>
+            </div>
+
+            <article class="project-showcase-card" data-reveal>
+              <button
+                type="button"
+                class="project-preview-trigger"
+                data-open-gallery
+                aria-label="Open Toothless screenshots gallery"
+              >
+                <img
+                  src="assets/projects/toothless/night-fury-arcade.png"
+                  alt="Toothless Studio — Night Fury Arcade desktop app screenshot"
+                  class="project-preview-img"
+                  loading="lazy"
+                />
+                <span class="project-preview-badge">
+                  <span>VIEW SCREENSHOTS (7)</span>
+                  <span aria-hidden="true">↗</span>
+                </span>
+              </button>
+
+              <div class="project-info-col">
+                <div class="project-meta-row">
+                  <span class="project-status-pill">
+                    <span class="pulse-dot"></span> FEATURED BUILD
+                  </span>
+                  <span class="project-year">2026 · DESKTOP + VS CODE</span>
+                </div>
+
+                <h3 class="project-card-title">Meet Toothless 🐉⚡</h3>
+                <p class="project-short-desc">
+                  An interactive Night Fury / Light Fury desktop app and edge-peeking screen pet
+                  that gives Socratic inline hints, tracks XP &amp; tokens, and runs offline voice
+                  commands right inside VS Code.
+                </p>
+
+                <div class="tag-list project-tags">
+                  <span class="tag-pill">Python</span>
+                  <span class="tag-pill">FastAPI</span>
+                  <span class="tag-pill">Tkinter</span>
+                  <span class="tag-pill">Pillow</span>
+                  <span class="tag-pill">SQLite</span>
+                  <span class="tag-pill">WebSockets</span>
+                  <span class="tag-pill">Ollama</span>
+                  <span class="tag-pill">Whisper</span>
+                  <span class="tag-pill">VS Code Ext</span>
+                </div>
+
+                <div class="project-cta-row">
+                  <button type="button" class="btn-primary" data-open-gallery data-magnetic>
+                    View Screenshots (7)
+                  </button>
+                  <button type="button" class="btn-ghost" data-open-desc data-magnetic>
+                    Read Description
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 03 // THE DOSSIER -->
         <section id="dossier" class="section-block">
           <div class="container">
             <div class="section-header" data-reveal>
               <div>
-                <div class="section-kicker">02 // THE DOSSIER</div>
+                <div class="section-kicker">03 // THE DOSSIER</div>
                 <h2 class="section-heading">Background &amp; Territory</h2>
               </div>
             </div>
@@ -662,7 +733,12 @@
           <div class="container">
             <div class="contact-box contact-box-grid" data-reveal>
               <div class="contact-info-col">
-                <div class="section-kicker">05 // CONTACT ME</div>
+                <div class="contact-kicker-row">
+                  <div class="section-kicker">05 // CONTACT ME</div>
+                  <span class="remote-jobs-pill">
+                    <span class="pulse-dot"></span> OPEN FOR REMOTE JOBS
+                  </span>
+                </div>
                 <h2>Let's connect.</h2>
                 <p>
                   Available for late-night builds, CS collaborations, debates, or just saying hello
@@ -869,6 +945,98 @@
           <span class="nokia-key-call"></span>
           <span class="nokia-dpad"></span>
           <span class="nokia-key-end"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================
+         TOOTHLESS SCREENSHOTS GALLERY LIGHTBOX MODAL
+         ===================================================== -->
+    <div id="toothless-gallery-modal" class="project-modal-overlay is-hidden" aria-hidden="true">
+      <div class="project-modal-panel gallery-modal-panel" role="dialog" aria-label="Toothless Screenshots Gallery">
+        <div class="project-modal-head">
+          <div>
+            <div class="project-modal-kicker">TOOTHLESS // SCREENSHOTS GALLERY</div>
+            <div id="gallery-caption" class="project-modal-title">Night Fury Arcade Desktop App</div>
+          </div>
+          <div class="gallery-head-actions">
+            <span id="gallery-counter" class="gallery-counter">1 / 7</span>
+            <button type="button" id="gallery-close-btn" class="chip-btn">CLOSE [ESC]</button>
+          </div>
+        </div>
+
+        <div class="gallery-stage">
+          <button type="button" id="gallery-prev-btn" class="gallery-nav-btn" aria-label="Previous screenshot">‹</button>
+          <img
+            id="gallery-main-img"
+            src="assets/projects/toothless/night-fury-arcade.png"
+            alt="Toothless screenshot"
+            class="gallery-main-img"
+          />
+          <button type="button" id="gallery-next-btn" class="gallery-nav-btn" aria-label="Next screenshot">›</button>
+        </div>
+
+        <div id="gallery-thumbs" class="gallery-thumbs" aria-label="Screenshot thumbnails"></div>
+      </div>
+    </div>
+
+    <!-- =====================================================
+         TOOTHLESS FULL DESCRIPTION MODAL
+         ===================================================== -->
+    <div id="toothless-desc-modal" class="project-modal-overlay is-hidden" aria-hidden="true">
+      <div class="project-modal-panel desc-modal-panel" role="dialog" aria-label="Toothless Project Description">
+        <div class="project-modal-head">
+          <div>
+            <div class="project-modal-kicker">LATEST PROJECT // OVERVIEW</div>
+            <div class="project-modal-title">Meet Toothless 🐉⚡</div>
+          </div>
+          <button type="button" id="desc-close-btn" class="chip-btn">CLOSE [ESC]</button>
+        </div>
+
+        <div class="desc-modal-body">
+          <p class="desc-lead">
+            <strong>Meet Toothless — my local AI study companion &amp; VS Code sidekick 🐉⚡</strong>
+          </p>
+          <p>
+            Instead of another plain chat tab, I built an interactive Night Fury Arcade desktop app
+            + edge-peeking screen pet that helps me debug and study C++, Python, HTML, and
+            JavaScript right inside VS Code.
+          </p>
+
+          <h4>What it does:</h4>
+          <ul class="desc-feature-list">
+            <li>
+              <strong>Peeks from the edge of my screen</strong> — hover to drop a quick prompt, or
+              let it roam around when I'm idle and curl up to sleep to save CPU
+            </li>
+            <li>
+              <strong>VS Code inline hints</strong> — spots mistakes and nudges me with Socratic
+              hints instead of spoiling the whole answer
+            </li>
+            <li>
+              <strong>Thought cloud + XP &amp; Token tracker</strong> — tracks my daily token usage
+              and study streaks in real time
+            </li>
+            <li>
+              <strong>Multi-brain routing</strong> — runs on my unified FreeLLMAPI router, falls
+              back to Gemini, or switches offline to local Ollama (<code>qwen2.5-coder</code>)
+            </li>
+            <li>
+              <strong>Offline voice commands</strong> — push-to-talk via local Whisper (0 API tokens
+              used for transcription)
+            </li>
+          </ul>
+
+          <p class="desc-stack-line">
+            Built with <strong>Python</strong> (FastAPI, Tkinter, Pillow, SQLite),
+            <strong>WebSockets</strong>, and a custom <strong>VS Code extension</strong>.
+          </p>
+
+          <div class="desc-modal-footer">
+            <button type="button" class="btn-primary" id="desc-open-gallery-btn">
+              View Screenshots (7)
+            </button>
+          </div>
         </div>
       </div>
     </div>

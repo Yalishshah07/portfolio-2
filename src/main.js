@@ -14,6 +14,7 @@ import {
   initLiveClock,
   initMusicRotation,
   initContactForm,
+  initToothlessProjectModals,
 } from './ui/cursorAndMotion.js';
 
 function initThemeToggle(particleCanvas, portraitStage) {
@@ -138,6 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initLiveClock();
   initMusicRotation();
   initContactForm('yalishshah28@gmail.com');
+  initToothlessProjectModals();
 
   const intro = new IntroController(audio, () => {
     document.body.classList.remove('intro-locked');
