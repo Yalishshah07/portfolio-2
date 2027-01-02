@@ -1037,6 +1037,33 @@ html.skip-intro .hero-foot {
   border-radius: 18px;
   font: 400 1.1rem/1.4 var(--ds-font-body);
   resize: vertical;
+  /* A line to write on, over the glass. It thickens while you type. */
+  background-image:
+    linear-gradient(var(--ink), var(--ink)),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.14) 55%, rgba(255, 255, 255, 0.26));
+  background-position: 50% calc(100% - 11px), 0 0;
+  background-size: calc(100% - 2.3rem) var(--rule, 1.5px), 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Longer messages get ruled paper: one line under every row, scrolling with the text */
+.letter textarea {
+  --row: 3rem;
+  height: calc(var(--row) * 3 + 0.5rem);
+  min-height: calc(var(--row) * 2 + 0.5rem);
+  padding-block: 0 0.35rem;
+  line-height: var(--row);
+  background-image:
+    linear-gradient(transparent calc(100% - 9px), var(--ink) 0 calc(100% - 9px + 1.5px), transparent 0),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.14) 55%, rgba(255, 255, 255, 0.26));
+  background-position: 1.15rem 0, 0 0;
+  background-size: calc(100% - 2.3rem) var(--row), 100% 100%;
+  background-repeat: repeat-y, no-repeat;
+  background-attachment: local, scroll;
+}
+
+.letter input:focus {
+  --rule: 2.5px;
 }
 
 .letter :is(input, textarea):focus {
