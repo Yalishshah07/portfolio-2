@@ -1,42 +1,76 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-palette="maroon">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="dark light" />
-    <title>Syed Yalish Hussain — Liberty City Dossier</title>
+    <meta name="color-scheme" content="dark" />
+    <title>Syed Yalish Hussain | Python tools and playful web experiences</title>
     <meta
       name="description"
-      content="Portfolio of Syed Yalish Hussain — BSCS 1st Semester at Air University Islamabad (E-9). GTA IV inspired interactive WebGL portfolio."
+      content="Syed Yalish Hussain is a CS student in Islamabad who builds Python tools and playful web experiences. Meet Toothless, an AI study companion that gives hints instead of answers."
     />
+
+    <link rel="canonical" href="https://yalishshah07.github.io/portfolio-2/" />
+    <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#14040a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://yalishshah07.github.io/portfolio-2/" />
+    <meta property="og:title" content="Syed Yalish Hussain — Developer Portfolio" />
+    <meta property="og:description" content="CS student in Islamabad building with Python, C++ and the web. Meet Toothless, my AI study companion." />
+    <meta property="og:image" content="https://yalishshah07.github.io/portfolio-2/assets/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Syed Yalish Hussain, developer portfolio" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Returning visitors and reduced-motion users go straight to the site -->
+    <script>
+      (function () {
+        var seen = false;
+        try {
+          seen = localStorage.getItem('yalish:intro-seen') === '1';
+        } catch (e) {}
+        try {
+          if (localStorage.getItem('yalish:colours') === 'night') delete document.documentElement.dataset.palette;
+        } catch (e) {}
+        if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('skip-intro');
+        }
+      })();
+    </script>
+    <noscript>
+      <style>
+        #intro-overlay { display: none; }
+        html:not(.skip-intro) body { overflow: auto; height: auto; }
+      </style>
+    </noscript>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="preload" as="image" href="assets/loading/cutout-3.png" />
+    <link rel="preload" as="image" href="assets/loading/cutout-1.webp" fetchpriority="high" />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Sans:wght@400..700&display=swap"
     />
     <link rel="stylesheet" href="styles/main.css" />
+    <link rel="stylesheet" href="styles/night.css" />
     <script type="importmap">
       {
         "imports": {
-          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+          "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm",
+          "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.18/+esm"
         }
       }
     </script>
+    <link rel="modulepreload" href="src/main.js" />
+    <link rel="modulepreload" href="src/ui/heroPortrait.js" />
+    <link rel="modulepreload" href="src/ui/night.js" />
   </head>
-  <body class="intro-locked">
-    <!-- Custom Magnetic Cursor -->
-    <div id="magnetic-cursor" class="magnetic-cursor" aria-hidden="true"></div>
-    <div id="magnetic-cursor-ring" class="magnetic-cursor-ring" aria-hidden="true"></div>
-
-    <!-- Volumetric GLSL Smoke & Viscous Blood-Drip Background -->
-    <canvas id="smoke-canvas" aria-hidden="true"></canvas>
-    <canvas id="blood-drip-canvas" aria-hidden="true"></canvas>
-
+  <body>
     <!-- =====================================================
          INTRO OVERLAY: PHASE 1 (BLACK GUNSHOT) + PHASE 2 (GTA IV LOADING)
          ===================================================== -->
@@ -123,10 +157,13 @@
         </div>
 
         <div id="gun-prompt" class="gun-prompt">
-          <button type="button" class="gun-prompt-btn" data-magnetic>
-            CLICK OR PRESS SPACE TO FIRE
+          <button type="button" class="gun-prompt-btn">
+            Fire to start
           </button>
-          <span class="gun-prompt-sub">ENABLES GUNSHOT SFX &amp; GTA IV LOADING THEME</span>
+          <span class="gun-prompt-sub">Short intro, with sound</span>
+          <button type="button" id="enter-site-btn" class="enter-site-btn">
+            Enter without sound
+          </button>
         </div>
 
         <div id="impact-flash" class="impact-flash"></div>
@@ -140,13 +177,13 @@
 
         <div class="gta-hud-top">
           <div id="gta-status-text" class="gta-status-text">
-            CONNECTING TO LIBERTY CITY...
+            ON THE ROAD // SARGODHA → ISLAMABAD E-9
           </div>
           <div class="gta-hud-actions">
-            <button id="intro-audio-btn" type="button" class="hud-pill-btn" data-magnetic>
+            <button id="intro-audio-btn" type="button" class="hud-pill-btn">
               <span class="audio-label">AUDIO ON</span>
             </button>
-            <button id="skip-intro-btn" type="button" class="hud-pill-btn" data-magnetic>
+            <button id="skip-intro-btn" type="button" class="hud-pill-btn">
               SKIP INTRO [ESC]
             </button>
           </div>
@@ -157,737 +194,280 @@
         </div>
       </section>
     </div>
+    <!-- Inline so "Enter site" works even before (or without) the main scripts -->
+    <script>
+      document.getElementById('enter-site-btn').addEventListener('click', function () {
+        document.documentElement.classList.add('skip-intro');
+      });
+    </script>
 
-    <!-- =====================================================
-         FLOATING TOP NAVIGATION BAR
-         ===================================================== -->
-    <header class="hud-topbar" aria-label="Primary Navigation">
-      <nav class="floating-nav-bar">
-        <!-- Left: Avatar + Scroll Progress Ring + Brand -->
-        <a href="#hero" class="fnav-brand" data-magnetic aria-label="Back to top">
-          <span class="fnav-avatar-wrap">
-            <svg class="fnav-progress-ring" viewBox="0 0 40 40" aria-hidden="true">
-              <circle class="fnav-ring-track" cx="20" cy="20" r="18" />
-              <circle id="fnav-ring-progress" class="fnav-ring-fill" cx="20" cy="20" r="18" />
-            </svg>
-            <img src="assets/loading/cutout-1.png" alt="Syed Yalish Hussain" class="fnav-avatar-img" />
-          </span>
-          <span class="fnav-brand-text">SYH</span>
-        </a>
-
-        <!-- Center: Inline Section Links -->
-        <div class="fnav-links" role="tablist" aria-label="Sections">
-          <a href="#hero" class="fnav-link is-active" data-nav-section="#hero">Hero</a>
-          <a href="#probook-stage" class="fnav-link" data-nav-section="#probook-stage">Desk</a>
-          <a href="#projects" class="fnav-link" data-nav-section="#projects">Project</a>
-          <a href="#dossier" class="fnav-link" data-nav-section="#dossier">Dossier</a>
-          <a href="#loadout" class="fnav-link" data-nav-section="#loadout">Loadout</a>
-          <a href="#safehouse" class="fnav-link" data-nav-section="#safehouse">Culture</a>
-          <a href="#contact" class="fnav-link" data-nav-section="#contact">Contact</a>
-        </div>
-
-        <!-- Right: Audio + Theme Pill + Index Ctrl K -->
-        <div class="fnav-actions">
-          <button
-            id="nav-audio-btn"
-            type="button"
-            class="hud-wave-btn"
-            title="Toggle Background Music"
-            aria-label="Toggle Background Music"
-          >
-            <svg class="wave-svg" viewBox="0 0 36 16" fill="none" aria-hidden="true">
-              <path
-                d="M2 8 Q 6 2, 10 8 T 18 8 T 26 8 T 34 8"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-              />
-            </svg>
-            <span class="audio-label sr-only">AUDIO ON</span>
-          </button>
-
-          <button
-            id="topbar-theme-btn"
-            type="button"
-            class="fnav-pill-btn fnav-theme-btn"
-            title="Toggle Dark / Light Theme"
-            aria-label="Toggle Theme"
-          >
-            <span class="fnav-theme-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-                <path d="M12 2c.7 3.2-1 5.2-1.8 6.4-.8 1.2-1.4 2.1-1.4 3.6a3.2 3.2 0 0 0 6.4 0c0-.9-.3-1.7-.7-2.4 1.8 1.2 3 3.2 3 5.5A5.5 5.5 0 0 1 12 20.6 5.5 5.5 0 0 1 6.5 15.1c0-3.4 2.4-6.2 4.3-8.7C11.4 5.5 11.9 3.8 12 2Z" />
-              </svg>
-            </span>
-            <span id="topbar-theme-label">Dark</span>
-          </button>
-
-          <button
-            id="hud-menu-toggle"
-            type="button"
-            class="fnav-pill-btn fnav-index-btn"
-            aria-expanded="false"
-            aria-controls="hud-command-menu"
-            aria-label="Open Navigation Index"
-          >
-            <strong>Index</strong>
-            <kbd>Ctrl K</kbd>
-          </button>
-        </div>
-
-        <span id="hud-active-section" class="sr-only">[1] HOME</span>
-      </nav>
+    <header class="bar" data-tone="dark">
+      <a href="#hero" class="bar-brand" aria-label="Back to midnight, the top of the page">SYH</a>
+      <p class="bar-clock" aria-hidden="true"><span id="night-clock">12:00</span> AM</p>
+      <div class="bar-actions">
+        <button type="button" class="bar-btn" data-palette-toggle aria-pressed="false" aria-label="Maroon and cream colours" title="Change colours"><span class="palette-dot"></span></button>
+        <button id="nav-audio-btn" type="button" class="bar-btn bar-sound" aria-label="Background music">
+          <svg viewBox="0 0 20 16" width="20" height="16" aria-hidden="true"><path d="M2 6v4M6 3v10M10 1v14M14 4v8M18 6v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="audio-label sr-only">AUDIO OFF</span>
+        </button>
+        <a href="#contact" class="bar-btn bar-contact">Contact</a>
+        <button id="hud-menu-toggle" type="button" class="bar-btn" aria-expanded="false" aria-controls="hud-command-menu">Menu</button>
+      </div>
     </header>
 
-    <!-- HUD Command Menu Overlay -->
-    <div id="hud-command-menu" class="hud-menu-overlay is-hidden" aria-hidden="true">
-      <div class="hud-menu-panel">
-        <div class="hud-menu-head">
-          <span>NAVIGATION // LIBERTY CITY</span>
-          <button id="hud-menu-close" type="button" class="chip-btn" data-magnetic>CLOSE [ESC]</button>
+    <div id="hud-command-menu" class="menu is-hidden" role="dialog" aria-modal="true" aria-label="Chapters" aria-hidden="true">
+      <button id="hud-menu-close" type="button" class="bar-btn menu-close">Close</button>
+      <nav class="menu-links" aria-label="Chapters">
+          <a href="#hero" data-menu-link><span>12 AM</span>Midnight</a>
+          <a href="#projects" data-menu-link><span>1 AM</span>Toothless</a>
+          <a href="#probook-stage" data-menu-link><span>2 AM</span>The desk</a>
+          <a href="#dossier" data-menu-link><span>3 AM</span>About me</a>
+          <a href="#loadout" data-menu-link><span>4 AM</span>Skills</a>
+          <a href="#safehouse" data-menu-link><span>5 AM</span>Obsessions</a>
+          <a href="#contact" data-menu-link><span>6 AM</span>Say hello</a>
+      </nav>
+      <button type="button" class="text-link menu-replay" data-replay-intro>Replay the gunshot intro</button>
+    </div>
+
+    <main>
+      <!-- 12 AM -->
+      <div id="hero" class="midnight-zone" data-tone="dark">
+      <div class="midnight">
+      <section class="hero" aria-label="Introduction">
+        <div class="hero-dawn" aria-hidden="true"></div>
+        <h1 class="hero-name" aria-label="Syed Yalish Hussain">
+          <span class="hero-line" aria-hidden="true"><i>SYED YALISH</i></span>
+          <span class="hero-line" aria-hidden="true"><i id="hero-last">HUSSAIN</i></span>
+        </h1>
+        <canvas id="blood-canvas" class="hero-blood" aria-hidden="true"></canvas>
+        <img id="hero-portrait" class="hero-portrait" src="assets/loading/cutout-1.webp" width="1024" height="576" alt="Illustrated portrait of Syed Yalish Hussain in a brown track jacket" fetchpriority="high" />
+        <canvas id="portrait-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+        <canvas id="shatter-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+        <div class="hero-foot">
+          <p class="hero-lede">I build Python tools and playful web experiences.</p>
+          <div class="hero-side">
+            <p>First-year CS student at Air University, Islamabad. I do my best work after midnight.</p>
+            <div class="row">
+              <a href="#projects" class="pill is-solid">View Toothless</a>
+              <button type="button" id="change-look" class="pill">Change outfit</button>
+            </div>
+          </div>
         </div>
-        <nav class="hud-menu-links" aria-label="Section Directory">
-          <a href="#hero" data-menu-link data-magnetic><span>[1]</span> HOME</a>
-          <a href="#probook-stage" data-menu-link data-magnetic><span>[2]</span> MACBOOK &amp; NOKIA</a>
-          <a href="#projects" data-menu-link data-magnetic><span>[3]</span> LATEST PROJECT</a>
-          <a href="#dossier" data-menu-link data-magnetic><span>[4]</span> THE DOSSIER</a>
-          <a href="#loadout" data-menu-link data-magnetic><span>[5]</span> TECHNICAL LOADOUT</a>
-          <a href="#safehouse" data-menu-link data-magnetic><span>[6]</span> SAFE HOUSE &amp; CULTURE</a>
-          <a href="#contact" data-menu-link data-magnetic><span>[7]</span> CONTACT TERMINAL</a>
-        </nav>
-        <div class="hud-menu-footer">
-          <button type="button" class="chip-btn" data-replay-intro data-magnetic>
-            REPLAY GUNSHOT INTRO
-          </button>
-          <button id="theme-toggle-btn" type="button" class="chip-btn" data-magnetic>
-            MODE: <span id="theme-label">NIGHT</span>
-          </button>
-        </div>
+      </section>
+
+      <section class="belief" aria-label="What I believe">
+        <p><span style="--i:0">Most</span> <span style="--i:1">AI</span> <span style="--i:2">hands</span> <span style="--i:3">you</span> <span style="--i:4">the</span> <span style="--i:5">answer.</span> <span style="--i:6">I</span> <span style="--i:7">would</span> <span style="--i:8">rather</span> <span style="--i:9">build</span> <span style="--i:10">things</span> <span style="--i:11">that</span> <span style="--i:12">make</span> <span style="--i:13">you</span> <span style="--i:14">think.</span></p>
+      </section>
       </div>
-    </div>
+      </div>
 
-    <!-- =====================================================
-         MAIN PORTFOLIO EXPERIENCE
-         ===================================================== -->
-    <div class="site-shell">
-      <main>
-        <!-- AXEVIA-INSPIRED SPLIT PARTICLE HERO -->
-        <section id="hero" class="ax-hero">
-          <!-- Split WebGL Particle Portrait Canvas -->
-          <canvas id="portrait-particle-canvas" class="ax-portrait-canvas" aria-hidden="true"></canvas>
-
-          <!-- Vertical & Horizontal Optical Split Guides -->
-          <div class="ax-split-vline" aria-hidden="true"></div>
-          <div class="ax-split-hline" aria-hidden="true"></div>
-
-          <div class="ax-hero-inner">
-            <!-- Left Editorial Block -->
-            <div class="ax-hero-left">
-              <h1 class="ax-display-title" data-hero-stagger>
-                <span class="ax-title-outline">SYED YALISH</span>
-                <span class="ax-title-solid">HUSSAIN</span>
-              </h1>
-
-              <div class="ax-stack-rule" data-hero-stagger>
-                <span class="rule-line"></span>
-                <span class="rule-text">[ PYTHON · C++ · HTML · BSCS ]</span>
-                <span class="rule-line"></span>
-              </div>
-
-              <blockquote class="ax-bio-quote" data-hero-stagger>
-                FROM SARGODHA TO AIR UNIVERSITY E-9 — I BUILD LOGIC IN PYTHON, EXPLORE C++ &amp;
-                HTML BY NIGHT, AND DEBATE SHARP IDEAS IN A LIBERTY CITY STATE OF MIND.
-              </blockquote>
-
-              <div class="ax-portrait-switcher" data-hero-stagger>
-                <span class="switcher-label">PARTICLE_MODEL:</span>
-                <button type="button" class="chip-btn is-active" data-particle-src="assets/loading/cutout-3.png" data-magnetic>01</button>
-                <button type="button" class="chip-btn" data-particle-src="assets/loading/cutout-1.png" data-magnetic>02</button>
-                <button type="button" class="chip-btn" data-particle-src="assets/loading/cutout-2.png" data-magnetic>03</button>
-              </div>
-            </div>
-
-            <!-- Center Spacer for Split Particle Portrait -->
-            <div class="ax-hero-center" aria-hidden="true"></div>
-
-            <!-- Right Corner-Bracketed Stats Card -->
-            <aside class="ax-hero-right" data-hero-stagger>
-              <div class="stats-hud-card">
-                <span class="corner tl"></span>
-                <span class="corner tr"></span>
-                <span class="corner bl"></span>
-                <span class="corner br"></span>
-
-                <div class="stats-hud-head">
-                  <span class="stats-hud-title">OPERATOR STATS</span>
-                  <span class="stats-active-pill"><span class="pulse-dot"></span> ACTIVE</span>
-                </div>
-
-                <div class="stats-big-row">
-                  <div class="stats-metric">
-                    <div class="metric-top">
-                      <span class="metric-num">01</span>
-                      <span class="metric-idx">01</span>
-                    </div>
-                    <div class="metric-label">SEMESTER_BSCS</div>
-                    <div class="metric-bar"><span style="width: 72%"></span></div>
-                  </div>
-
-                  <div class="stats-metric">
-                    <div class="metric-top">
-                      <span class="metric-num">03+</span>
-                      <span class="metric-idx">02</span>
-                    </div>
-                    <div class="metric-label">CORE_LANGUAGES</div>
-                    <div class="metric-bar"><span style="width: 60%"></span></div>
-                  </div>
-                </div>
-
-                <dl class="stats-spec-list">
-                  <div>
-                    <dt>ORIGIN</dt>
-                    <dd>SARGODHA</dd>
-                  </div>
-                  <div>
-                    <dt>CAMPUS</dt>
-                    <dd>AIR UNI // E-9</dd>
-                  </div>
-                  <div>
-                    <dt>ALUMNI</dt>
-                    <dd>FAZAIA COLLEGES</dd>
-                  </div>
-                  <div>
-                    <dt>STACK</dt>
-                    <dd>PYTHON / C++ / HTML</dd>
-                  </div>
-                  <div>
-                    <dt>SCHEDULE</dt>
-                    <dd>ALL-NIGHTER</dd>
-                  </div>
-                </dl>
-              </div>
-            </aside>
+      <!-- 1 AM -->
+      <section id="projects" class="chapter toothless" data-tone="dark">
+        <div class="wrap">
+          <div class="toothless-title">
+            <h2 class="mega">Toothless</h2>
+            <span class="flyer" aria-hidden="true"></span>
           </div>
-
-          <!-- Bottom Status HUD Bar -->
-          <div class="ax-hero-bottom" data-hero-stagger>
-            <div class="ax-bottom-chips">
-              <div class="hud-chip">
-                <span class="chip-k">STATUS</span>
-                <span class="chip-v">ONLINE</span>
-              </div>
-              <div class="hud-chip">
-                <span class="chip-k">RENDERING</span>
-                <span class="chip-v">WEBGL / THREE.JS</span>
-              </div>
-              <div class="hud-chip">
-                <span class="chip-k">CORE_ID</span>
-                <span class="chip-v">SYED YALISH HUSSAIN</span>
-              </div>
-            </div>
-
-            <div class="ax-bottom-meta">
-              <a href="#contact" class="meta-block" data-magnetic>
-                <span class="meta-label">Wanna Say Hello?</span>
-                <span class="meta-val">Open Safehouse Terminal →</span>
-              </a>
-              <div class="meta-block">
-                <span class="meta-label">Local Time</span>
-                <span id="live-pkt-time" class="meta-val">Islamabad --:--</span>
+          <div class="split-intro">
+            <p class="big">The AI study companion that won't do your homework.</p>
+            <div>
+              <p>He sits beside your code, finds the mistake and gives you a hint, so you still fix it yourself. Go on, there is a bug waiting below.</p>
+              <div class="row">
+                <a href="https://github.com/Yalishshah07/toothless.ai" target="_blank" rel="noopener noreferrer" class="pill is-solid">Code on GitHub</a>
+                <button type="button" class="text-link" data-open-gallery aria-label="View more: Toothless screenshots">View more</button>
               </div>
             </div>
           </div>
-        </section>
 
-        <!-- 01 // INTERACTIVE 3D MACBOOK & NOKIA WORKSTATION -->
-        <section id="probook-stage" class="section-block probook-section">
-          <div class="container">
-            <div class="section-header" data-reveal>
-              <div>
-                <div class="section-kicker">01 // PERSONAL WORKSTATION</div>
-                <h2 class="section-heading">MacBook &amp; Nokia Desk</h2>
+            <div id="toothless-demo" class="demo" role="group" aria-label="Toothless interactive demo">
+              <div class="demo-editor">
+                <div class="demo-bar">
+                  <button type="button" class="demo-tab" data-demo-file="python" aria-pressed="true">average.py</button>
+                  <button type="button" class="demo-tab" data-demo-file="cpp" aria-pressed="false">calculator.cpp</button>
+                </div>
+                <ol class="demo-code" data-demo-code></ol>
+                <div class="demo-actions">
+                  <button type="button" class="demo-btn is-main" data-demo-action="check">Check my code</button>
+                  <button type="button" class="demo-btn" data-demo-action="hint">Give me a hint</button>
+                  <button type="button" class="demo-btn" data-demo-action="quiz">Quiz me</button>
+                  <button type="button" class="demo-btn is-fix" data-demo-fix hidden>Fix line 5</button>
+                </div>
               </div>
-              <div class="probook-controls">
-                <span id="probook-action-hint" class="probook-hint">
-                  WORKSTATION STANDBY — CLICK MACBOOK TO OPEN · CLICK NOKIA FOR CONTACT ME
-                </span>
-                <button id="probook-lid-toggle" type="button" class="chip-btn" data-magnetic>
-                  OPEN MACBOOK
-                </button>
-                <button id="nokia-quick-open" type="button" class="chip-btn" data-magnetic>
-                  NOKIA // CONTACT ME
+
+              <div class="demo-stage">
+                <div class="demo-bar">
+                  <button type="button" class="demo-tab" data-demo-theme="night" aria-pressed="true">Night Fury</button>
+                  <button type="button" class="demo-tab" data-demo-theme="light" aria-pressed="false">Light Fury</button>
+                  <span class="demo-xp" data-demo-xp>0 XP</span>
+                </div>
+                <p class="demo-reply" data-demo-reply aria-live="polite">There is a bug in this file. Ask me to check it.</p>
+                <button type="button" class="demo-dragon" data-demo-dragon aria-label="Pet Toothless">
+                  <span class="demo-sprite" data-demo-sprite></span>
                 </button>
               </div>
             </div>
+            <p class="fine">Scripted demo with the app's own animations. The real Toothless sends your code to the AI model you choose.</p>
 
-            <div class="probook-arena workstation-arena" data-reveal>
-              <canvas
-                id="workstation-canvas"
-                class="workstation-canvas"
-                aria-label="Interactive 3D MacBook Pro and Nokia E72 Workstation"
-              ></canvas>
-            </div>
+          <ol class="route" aria-label="How a hint gets to you">
+            <li><strong>VS Code extension</strong><span>Sends your file or selection, plus any errors the editor already found.</span></li>
+            <li><strong>Local Python server</strong><span>FastAPI adds the tutor rules: point at the mistake, never paste the full fix.</span></li>
+            <li><strong>The AI model you pick</strong><span>Gemini, a FreeLLMAPI router, or Ollama running fully offline.</span></li>
+            <li><strong>Back to you, live</strong><span>The line gets underlined and a thought cloud appears over the dragon.</span></li>
+          </ol>
+
+          <div class="built">
+            <p class="big">One app, four connected parts, 4,399 lines of Python and JavaScript.</p>
+            <ul>
+              <li><strong>A desktop pet</strong> that peeks from the screen edge, roams, and sleeps when ignored</li>
+              <li><strong>A Studio app</strong> for longer chats, model switching and history</li>
+              <li><strong>A local server</strong> that stores chats, token use and XP in SQLite</li>
+              <li><strong>A VS Code extension</strong> with check, hint, explain and quiz shortcuts</li>
+            </ul>
           </div>
-        </section>
+          <p class="fine">A fan-made student project. Toothless, Night Fury and Light Fury belong to DreamWorks.</p>
+        </div>
+      </section>
 
-        <!-- 02 // LATEST PROJECT -->
-        <section id="projects" class="section-block">
-          <div class="container">
-            <div class="section-header" data-reveal>
-              <div>
-                <div class="section-kicker">02 // LATEST PROJECT</div>
-                <h2 class="section-heading">Toothless — AI Study Companion</h2>
-              </div>
-            </div>
-
-            <article class="project-showcase-card" data-reveal>
-              <button
-                type="button"
-                class="project-preview-trigger"
-                data-open-gallery
-                aria-label="Open Toothless screenshots gallery"
-              >
-                <img
-                  src="assets/projects/toothless/night-fury-sleep.png"
-                  alt="Night Fury Toothless curled up sleeping"
-                  class="project-preview-img is-pixel-art"
-                  loading="lazy"
-                />
-                <span class="project-preview-badge">
-                  <span>VIEW SCREENSHOTS (7)</span>
-                  <span aria-hidden="true">↗</span>
-                </span>
-              </button>
-
-              <div class="project-info-col">
-                <div class="project-meta-row">
-                  <span class="project-status-pill">
-                    <span class="pulse-dot"></span> FEATURED BUILD
-                  </span>
-                  <span class="project-year">2026 · DESKTOP + VS CODE</span>
-                </div>
-
-                <h3 class="project-card-title">Meet Toothless 🐉⚡</h3>
-                <p class="project-short-desc">
-                  An interactive Night Fury / Light Fury desktop app and edge-peeking screen pet
-                  that gives Socratic inline hints, tracks XP &amp; tokens, and runs offline voice
-                  commands right inside VS Code.
-                </p>
-
-                <div class="tag-list project-tags">
-                  <span class="tag-pill">Python</span>
-                  <span class="tag-pill">FastAPI</span>
-                  <span class="tag-pill">Tkinter</span>
-                  <span class="tag-pill">Pillow</span>
-                  <span class="tag-pill">SQLite</span>
-                  <span class="tag-pill">WebSockets</span>
-                  <span class="tag-pill">Ollama</span>
-                  <span class="tag-pill">Whisper</span>
-                  <span class="tag-pill">VS Code Ext</span>
-                </div>
-
-                <div class="project-cta-row">
-                  <button type="button" class="btn-primary" data-open-gallery data-magnetic>
-                    View Screenshots (7)
-                  </button>
-                  <button type="button" class="btn-ghost" data-open-desc data-magnetic>
-                    Read Description
-                  </button>
-                </div>
-              </div>
-            </article>
+      <!-- 2 AM -->
+      <section id="probook-stage" class="desk" data-tone="dark">
+        <div class="desk-pin">
+          <h2 class="desk-title">2 AM at<br />my desk</h2>
+          <canvas id="workstation-canvas" class="desk-canvas" role="img" aria-label="3D desk with a laptop that opens as you scroll and a Nokia E72 phone"></canvas>
+          <div class="desk-actions">
+            <button type="button" id="enter-laptop" class="pill is-solid">Enter the laptop</button>
+            <button type="button" class="pill" data-open-nokia>Text me on the Nokia</button>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- 03 // THE DOSSIER -->
-        <section id="dossier" class="section-block">
-          <div class="container">
-            <div class="section-header" data-reveal>
-              <div>
-                <div class="section-kicker">03 // THE DOSSIER</div>
-                <h2 class="section-heading">Background &amp; Territory</h2>
-              </div>
-            </div>
-
-            <div class="dossier-grid">
-              <article class="editorial-card" data-reveal>
-                <p>
-                  Originally from <strong>Sargodha</strong>, I grew through
-                  <strong>Fazaia Colleges</strong> before moving to the capital for my
-                  <strong>BS in Computer Science (1st Semester)</strong> at
-                  <strong>Air University, Islamabad (E-9)</strong>.
-                </p>
-                <p>
-                  I'm a dedicated <strong>night owl</strong> — my best thinking, coding, and playlists
-                  happen when the city goes quiet and everyone else is asleep. Away from the screen,
-                  I love <strong>debating</strong> sharp ideas, chasing altitude in the
-                  <strong>mountains on bikes</strong>, and I've always loved pets (especially my
-                  <strong>German Shepherd</strong>).
-                </p>
-              </article>
-
-              <div class="dossier-facts" data-reveal>
-                <div class="fact-tile">
-                  <div class="fact-label">ORIGIN</div>
-                  <div class="fact-value">Sargodha</div>
-                  <div class="fact-sub">Home base &amp; roots</div>
-                </div>
-                <div class="fact-tile">
-                  <div class="fact-label">CURRENT HQ</div>
-                  <div class="fact-value">Air University, E-9</div>
-                  <div class="fact-sub">Islamabad · BSCS Sem 01</div>
-                </div>
-                <div class="fact-tile">
-                  <div class="fact-label">ALMA MATER</div>
-                  <div class="fact-value">Fazaia Colleges</div>
-                  <div class="fact-sub">Past academic foundation</div>
-                </div>
-                <div class="fact-tile">
-                  <div class="fact-label">ACTIVE HOURS</div>
-                  <div class="fact-value">All-Nighter</div>
-                  <div class="fact-sub">Nocturnal focus mode</div>
-                </div>
-              </div>
-            </div>
+      <!-- 3 AM -->
+      <section id="dossier" class="chapter about" data-tone="dark">
+        <div class="lean">
+          <div class="lean-word">
+            <span class="lean-moon" aria-hidden="true"></span>
+            <h2 class="mega">Night owl</h2>
+            <img class="lean-me" src="assets/night-owl.webp" width="660" height="809" loading="lazy" decoding="async" alt="Illustration of Yalish in a black leather jacket and striped shirt, resting an elbow on the words Night owl" />
           </div>
-        </section>
-
-        <!-- 02 // TECHNICAL LOADOUT -->
-        <section id="loadout" class="section-block">
-          <div class="container">
-            <div class="section-header" data-reveal>
-              <div>
-                <div class="section-kicker">03 // TECHNICAL LOADOUT</div>
-                <h2 class="section-heading">Skills &amp; Arsenal</h2>
-              </div>
-            </div>
-
-            <div class="skills-grid">
-              <article class="skill-card" data-reveal>
-                <div class="skill-head">
-                  <span class="skill-name">Python</span>
-                  <span class="skill-tier">FAIRLY GOOD</span>
-                </div>
-                <p class="skill-desc">
-                  My strongest language right now — comfortable writing clean logic, problem-solving,
-                  scripts, and building out ideas fast.
-                </p>
-                <div class="stat-track">
-                  <div class="stat-fill" data-level="78%"></div>
-                </div>
-              </article>
-
-              <article class="skill-card" data-reveal>
-                <div class="skill-head">
-                  <span class="skill-name">C++</span>
-                  <span class="skill-tier">BASIC</span>
-                </div>
-                <p class="skill-desc">
-                  Building core computer science fundamentals in first-semester BSCS — control flow,
-                  functions, and structured problem solving.
-                </p>
-                <div class="stat-track">
-                  <div class="stat-fill" data-level="45%"></div>
-                </div>
-              </article>
-
-              <article class="skill-card" data-reveal>
-                <div class="skill-head">
-                  <span class="skill-name">HTML</span>
-                  <span class="skill-tier">BASIC</span>
-                </div>
-                <p class="skill-desc">
-                  Foundational web structure and markup — now leveling up into interactive,
-                  animation-driven web experiences.
-                </p>
-                <div class="stat-track">
-                  <div class="stat-fill" data-level="50%"></div>
-                </div>
-              </article>
-
-              <article class="skill-card" data-reveal>
-                <div class="skill-head">
-                  <span class="skill-name">Debating &amp; Rhetoric</span>
-                  <span class="skill-tier">CORE TRAIT</span>
-                </div>
-                <p class="skill-desc">
-                  Sharp structured argumentation, quick thinking under pressure, and defending strong
-                  perspectives on stage or off.
-                </p>
-                <div class="stat-track">
-                  <div class="stat-fill" data-level="86%"></div>
-                </div>
-              </article>
-            </div>
+        </div>
+        <div class="wrap">
+          <div class="about-text">
+            <p class="big">My best thinking, coding and playlists happen when the city goes quiet and everyone else is asleep.</p>
+            <p>I come from Sargodha, went through Fazaia Colleges, and moved to the capital for a BS in Computer Science at Air University, E-9. Away from the screen I debate sharp ideas, take bikes up into the mountains, and miss my German Shepherd.</p>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <!-- 03 // SAFE HOUSE & TASTES -->
-        <section id="safehouse" class="section-block">
-          <div class="container">
-            <div class="section-header" data-reveal>
-              <div>
-                <div class="section-kicker">04 // SAFE HOUSE &amp; CULTURE</div>
-                <h2 class="section-heading">What Fuels the Vibe</h2>
+      <!-- 4 AM -->
+      <section id="loadout" class="chapter skills" data-tone="dark">
+        <div class="wrap">
+          <h2 class="section-title">What I work with, and where I used it</h2>
+          <ul class="skill-list">
+            <li class="skill">
+              <h3>Python</h3>
+              <p class="skill-proof">Runs most of Toothless: a FastAPI and WebSocket server, two desktop interfaces in Tkinter, and history stored in SQLite.</p>
+              <p class="skill-level">Strongest</p>
+            </li>
+            <li class="skill">
+              <h3>JavaScript</h3>
+              <p class="skill-proof">The Toothless extension for VS Code, and everything you can click, scroll or wake up on this site.</p>
+              <p class="skill-level">Building with</p>
+            </li>
+            <li class="skill">
+              <h3>C++</h3>
+              <p class="skill-proof">My first-semester language. Control flow, functions, and small console programs such as a calculator.</p>
+              <p class="skill-level">Learning now</p>
+            </li>
+            <li class="skill">
+              <h3>Debating</h3>
+              <p class="skill-proof">Structured argument under time pressure. It helps me explain technical choices as well as defend them.</p>
+              <p class="skill-level">Core trait</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 5 AM -->
+      <section id="safehouse" class="chapter obsessions" data-tone="light">
+        <div class="wrap"><h2 class="section-title">What keeps me up</h2></div>
+            <div class="reel">
+              <h3>Films</h3>
+              <div class="reel-window"><p class="reel-track"><span>Se7en</span><span>The Godfather</span><span>Scarface</span><b aria-hidden="true"><span>Se7en</span><span>The Godfather</span><span>Scarface</span><span>Se7en</span><span>The Godfather</span><span>Scarface</span></b></p></div>
+            </div>
+            <div class="reel is-reverse">
+              <h3>Anime</h3>
+              <div class="reel-window"><p class="reel-track"><span>Chainsaw Man</span><span>Tokyo Ghoul</span><b aria-hidden="true"><span>Chainsaw Man</span><span>Tokyo Ghoul</span><span>Chainsaw Man</span><span>Tokyo Ghoul</span></b></p></div>
+            </div>
+            <div class="reel">
+              <h3>Games</h3>
+              <div class="reel-window"><p class="reel-track"><span>GTA IV</span><span>Mafia II</span><b aria-hidden="true"><span>GTA IV</span><span>Mafia II</span><span>GTA IV</span><span>Mafia II</span></b></p></div>
+            </div>
+            <div class="reel is-reverse">
+              <h3>On repeat</h3>
+              <div class="reel-window"><p class="reel-track"><span>Let It Happen</span><span>Medusa</span><span>Stress Relief</span><span>Wishes</span><b aria-hidden="true"><span>Let It Happen</span><span>Medusa</span><span>Stress Relief</span><span>Wishes</span><span>Let It Happen</span><span>Medusa</span><span>Stress Relief</span><span>Wishes</span></b></p></div>
+            </div>
+      </section>
+
+      <!-- 6 AM -->
+      <section id="contact" class="chapter sunrise" data-tone="light">
+        <div class="wrap">
+          <h2 class="mega sunrise-title">Good morning</h2>
+          <div class="sunrise-grid">
+            <div>
+              <p class="big">You made it to sunrise. I'm open for remote jobs, collaborations and good arguments.</p>
+              <ul class="contact-links">
+                <li><a class="glass" href="mailto:yalishshah28@gmail.com"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.5 8 6 8-6"/></svg>yalishshah28@gmail.com</a></li>
+                <li><a href="https://www.linkedin.com/in/syed-yalish-hussain-41aba3457/" target="_blank" rel="noopener noreferrer" class="glass"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 10.5v6M7.5 7.4v.1M11.5 16.5v-6M11.5 13c0-3.2 5-3.4 5 0v3.5"/></svg>LinkedIn</a></li>
+                <li><a href="https://www.instagram.com/yalish_not" target="_blank" rel="noopener noreferrer" class="glass"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7v.01"/></svg>Instagram</a></li>
+                <li><a href="https://github.com/Yalishshah07" target="_blank" rel="noopener noreferrer" class="glass"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.5 1.4-4.5-2.3-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.100 5.400 3.100a4.200 4.200 0 0 0-.1 3.200A4.600 4.600 0 0 0 4 9.500c0 4.600 2.700 5.700 5.500 6-.6.6-.6 1.200-.5 2V21"/></svg>GitHub</a></li>
+              </ul>
+            </div>
+            <form id="contact-me-form" class="letter" novalidate>
+              <label>Your name<input class="glass" id="contact-name" type="text" autocomplete="name" required maxlength="60" /></label>
+              <label>Your email<input class="glass" id="contact-email" type="email" autocomplete="email" required maxlength="100" /></label>
+              <label>Your message<textarea class="glass" id="contact-message" rows="4" required maxlength="800"></textarea></label>
+              <div class="row">
+                <button type="submit" class="pill is-solid">Send message</button>
+                <span id="contact-form-status" class="letter-status" aria-live="polite"></span>
               </div>
-            </div>
-
-            <div class="safehouse-grid">
-              <article class="taste-card is-wide" data-reveal>
-                <h3 class="taste-title">LIBERTY CITY RADIO // ALL GENRES</h3>
-                <h4 class="taste-heading">Late-Night Music Rotation</h4>
-
-                <div class="radio-tracks">
-                  <button
-                    type="button"
-                    class="track-btn is-active"
-                    data-track="Let It Happen"
-                    data-mood="PSYCH / HYPNOTIC"
-                    data-magnetic
-                  >
-                    <span class="track-name">Let It Happen</span>
-                    <span class="track-meta">01 · LATE NIGHT DRIVE</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="track-btn"
-                    data-track="Medusa"
-                    data-mood="DARK / ATMOSPHERIC"
-                    data-magnetic
-                  >
-                    <span class="track-name">Medusa</span>
-                    <span class="track-meta">02 · HEAVY ROTATION</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="track-btn"
-                    data-track="Stress Relief"
-                    data-mood="ALT / MOODY"
-                    data-magnetic
-                  >
-                    <span class="track-name">Stress Relief</span>
-                    <span class="track-meta">03 · MIDNIGHT SESSION</span>
-                  </button>
-                  <button
-                    type="button"
-                    class="track-btn"
-                    data-track="Wishes"
-                    data-mood="MELODIC / NOSTALGIC"
-                    data-magnetic
-                  >
-                    <span class="track-name">Wishes</span>
-                    <span class="track-meta">04 · ANY GENRE GOES</span>
-                  </button>
-                </div>
-
-                <div class="now-playing-bar">
-                  <span>TUNED TO: <strong id="now-playing-title">Let It Happen</strong></span>
-                  <span id="now-playing-mood">PSYCH / HYPNOTIC</span>
-                </div>
-              </article>
-
-              <article class="taste-card" data-reveal>
-                <h3 class="taste-title">CINEMA</h3>
-                <h4 class="taste-heading">Noir &amp; Crime Classics</h4>
-                <div class="tag-list">
-                  <span class="tag-pill">Se7en</span>
-                  <span class="tag-pill">The Godfather</span>
-                  <span class="tag-pill">Scarface</span>
-                </div>
-              </article>
-
-              <article class="taste-card" data-reveal>
-                <h3 class="taste-title">ANIME</h3>
-                <h4 class="taste-heading">Dark Action &amp; Grit</h4>
-                <div class="tag-list">
-                  <span class="tag-pill">Chainsaw Man</span>
-                  <span class="tag-pill">Tokyo Ghoul</span>
-                </div>
-              </article>
-
-              <article class="taste-card" data-reveal>
-                <h3 class="taste-title">GAMES</h3>
-                <h4 class="taste-heading">Story-Driven Cities</h4>
-                <div class="tag-list">
-                  <span class="tag-pill">Grand Theft Auto IV</span>
-                  <span class="tag-pill">Mafia II</span>
-                </div>
-              </article>
-
-              <article class="taste-card" data-reveal>
-                <h3 class="taste-title">OFFLINE LIFE</h3>
-                <h4 class="taste-heading">Roads, Debates &amp; Loyalty</h4>
-                <div class="tag-list">
-                  <span class="tag-pill">Mountains</span>
-                  <span class="tag-pill">Bikes</span>
-                  <span class="tag-pill">German Shepherd</span>
-                  <span class="tag-pill">Debating</span>
-                  <span class="tag-pill">Night Owl</span>
-                </div>
-              </article>
-            </div>
+            </form>
           </div>
-        </section>
+          <footer class="foot">
+            <span>Syed Yalish Hussain, Islamabad</span>
+            <button type="button" class="text-link" data-replay-intro>Replay the intro</button>
+            <a href="#hero" class="text-link">Back to midnight</a>
+          </footer>
+        </div>
+      </section>
+    </main>
 
-        <!-- 05 // CONTACT ME -->
-        <section id="contact" class="section-block">
-          <div class="container">
-            <div class="contact-box contact-box-grid" data-reveal>
-              <div class="contact-info-col">
-                <div class="contact-kicker-row">
-                  <div class="section-kicker">05 // CONTACT ME</div>
-                  <span class="remote-jobs-pill">
-                    <span class="pulse-dot"></span> OPEN FOR REMOTE JOBS
-                  </span>
-                </div>
-                <h2>Let's connect.</h2>
-                <p>
-                  Available for late-night builds, CS collaborations, debates, or just saying hello
-                  from Islamabad. Reach out directly through any channel below.
-                </p>
-
-                <!-- Social Contact Links (replace placeholders with your real URLs/email) -->
-                <div class="contact-socials" aria-label="Social Links">
-                  <a
-                    href="https://www.linkedin.com/in/syed-yalish-hussain-41aba3457/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="social-link-card"
-                    data-magnetic
-                  >
-                    <span class="social-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                        <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14Zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75ZM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68Zm1.39 9.94v-8.37H5.5v8.37h2.77Z" />
-                      </svg>
-                    </span>
-                    <span class="social-meta">
-                      <span class="social-label">LinkedIn</span>
-                      <span class="social-handle">in/syed-yalish-hussain</span>
-                    </span>
-                    <span class="social-arrow" aria-hidden="true">↗</span>
-                  </a>
-
-                  <a
-                    href="https://www.instagram.com/yalish_not"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="social-link-card"
-                    data-magnetic
-                  >
-                    <span class="social-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="2" y="2" width="20" height="20" rx="5" />
-                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z" />
-                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-                      </svg>
-                    </span>
-                    <span class="social-meta">
-                      <span class="social-label">Instagram</span>
-                      <span class="social-handle">@yalish_not</span>
-                    </span>
-                    <span class="social-arrow" aria-hidden="true">↗</span>
-                  </a>
-
-                  <a
-                    href="mailto:yalishshah28@gmail.com"
-                    class="social-link-card"
-                    data-magnetic
-                  >
-                    <span class="social-icon" aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="2" y="4" width="20" height="16" rx="2" />
-                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                      </svg>
-                    </span>
-                    <span class="social-meta">
-                      <span class="social-label">Gmail</span>
-                      <span class="social-handle">yalishshah28@gmail.com</span>
-                    </span>
-                    <span class="social-arrow" aria-hidden="true">↗</span>
-                  </a>
-                </div>
-
-                <div class="hero-cta-row">
-                  <button type="button" class="btn-ghost" data-open-nokia data-magnetic>
-                    Open Nokia Messenger
-                  </button>
-                  <button type="button" class="btn-ghost" data-replay-intro data-magnetic>
-                    Replay Intro
-                  </button>
-                </div>
-              </div>
-
-              <!-- Interactive Contact Me Form -->
-              <form id="contact-me-form" class="contact-form" novalidate>
-                <div class="contact-form-title">SEND A MESSAGE</div>
-                <label class="contact-field">
-                  <span>NAME</span>
-                  <input id="contact-name" type="text" placeholder="Your name" required maxlength="60" />
-                </label>
-                <label class="contact-field">
-                  <span>EMAIL</span>
-                  <input id="contact-email" type="email" placeholder="you@example.com" required maxlength="100" />
-                </label>
-                <label class="contact-field">
-                  <span>MESSAGE</span>
-                  <textarea id="contact-message" rows="4" placeholder="Project idea, collab, or say hi..." required maxlength="800"></textarea>
-                </label>
-                <div class="contact-form-actions">
-                  <button type="submit" class="btn-primary" data-magnetic>Send Message</button>
-                  <span id="contact-form-status" class="contact-form-status" aria-live="polite"></span>
-                </div>
-              </form>
-            </div>
-
-            <footer class="site-footer">
-              <span>SYED YALISH HUSSAIN · AIR UNIVERSITY ISLAMABAD (E-9)</span>
-              <div class="footer-links">
-                <a href="https://www.linkedin.com/in/syed-yalish-hussain-41aba3457/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                <a href="https://www.instagram.com/yalish_not" target="_blank" rel="noopener noreferrer">Instagram</a>
-                <a href="mailto:yalishshah28@gmail.com">Gmail</a>
-                <a href="#hero">Back to Top ↑</a>
-              </div>
-            </footer>
-          </div>
-        </section>
-      </main>
-    </div>
+    <!-- The desktop pet from Toothless, living on this page (src/ui/pet.js) -->
+    <aside id="pet" class="pet" aria-label="Toothless, your companion on this page">
+      <div class="pet-bubble" hidden><p aria-live="polite"></p><button type="button" class="pet-rest">Let him rest</button></div>
+      <button type="button" class="pet-body" aria-label="Pet the dragon"><span class="pet-sprite"></span></button>
+    </aside>
 
     <!-- =====================================================
-         FULL-SCREEN ZOOMED ORBIT WORLD (INSIDE HP PROBOOK)
+         FULL-SCREEN ZOOMED ORBIT WORLD (INSIDE THE LAPTOP)
          ===================================================== -->
     <div id="orbit-world-overlay" class="orbit-world-overlay is-hidden" aria-hidden="true">
       <div id="orbit-world-stage" class="orbit-world-stage">
-        <div class="orbit-world-topbar">
-          <div class="orbit-world-badge">MACBOOK PRO // SYED YALISH HUSSAIN — PERSONAL WORLD</div>
-          <button id="orbit-world-exit" type="button" class="hud-pill-btn" data-magnetic>
-            EXIT SCREEN [ESC]
-          </button>
+        <canvas id="web-canvas" class="web-canvas" aria-hidden="true"></canvas>
+        <div id="web-things" class="web-things"></div>
+
+        <div class="web-record">
+          <p>On repeat</p>
+          <strong>Let It Happen</strong>
+          <span>Medusa, Stress Relief, Wishes</span>
+          <button id="orbit-audio-btn" type="button" data-on="Pause the site's theme" data-off="Play the site's theme"><span class="audio-label"></span></button>
         </div>
 
-        <div class="orbit-center-arena">
-          <!-- Glowing orbital guide rings -->
-          <div class="orbit-guide-ring ring-outer" aria-hidden="true"></div>
-          <div class="orbit-guide-ring ring-inner" aria-hidden="true"></div>
-
-          <!-- Orbiting Trait Emblems Container -->
-          <div id="orbit-ring-items" class="orbit-ring-items"></div>
-
-          <!-- Central Syed Yalish Hussain Cutout -->
-          <div class="orbit-center-cutout">
-            <img
-              src="assets/loading/cutout-1.png"
-              alt="Syed Yalish Hussain center portrait"
-            />
-          </div>
+        <div class="web-top">
+          <p>Inside my head</p>
+          <button id="orbit-world-exit" type="button" class="pill">Leave the laptop</button>
         </div>
-
-        <!-- Bottom Selected Trait Readout -->
-        <div class="orbit-detail-dock">
-          <div id="orbit-detail-tag" class="orbit-detail-tag">01 · ACADEMICS</div>
-          <h3 id="orbit-detail-title" class="orbit-detail-title">AIR UNI E-9 // BSCS</h3>
-          <p id="orbit-detail-summary" class="orbit-detail-summary">
-            1st Semester BSCS at Air University Islamabad (E-9). Past studies at Fazaia Colleges. Originally from Sargodha.
-          </p>
+        <div class="web-foot">
+          <p id="web-caption">Everything here is playable. Pick one.</p>
+          <p id="orbit-played">0 of 9 played</p>
         </div>
       </div>
     </div>
@@ -969,7 +549,7 @@
           <button type="button" id="gallery-prev-btn" class="gallery-nav-btn" aria-label="Previous screenshot">‹</button>
           <img
             id="gallery-main-img"
-            src="assets/projects/toothless/night-fury-sleep.png"
+            src="assets/projects/toothless/night-fury-sleep.webp"
             alt="Night Fury — Idle Sleep Mode"
             class="gallery-main-img"
           />
@@ -977,67 +557,6 @@
         </div>
 
         <div id="gallery-thumbs" class="gallery-thumbs" aria-label="Screenshot thumbnails"></div>
-      </div>
-    </div>
-
-    <!-- =====================================================
-         TOOTHLESS FULL DESCRIPTION MODAL
-         ===================================================== -->
-    <div id="toothless-desc-modal" class="project-modal-overlay is-hidden" aria-hidden="true">
-      <div class="project-modal-panel desc-modal-panel" role="dialog" aria-label="Toothless Project Description">
-        <div class="project-modal-head">
-          <div>
-            <div class="project-modal-kicker">LATEST PROJECT // OVERVIEW</div>
-            <div class="project-modal-title">Meet Toothless 🐉⚡</div>
-          </div>
-          <button type="button" id="desc-close-btn" class="chip-btn">CLOSE [ESC]</button>
-        </div>
-
-        <div class="desc-modal-body">
-          <p class="desc-lead">
-            <strong>Meet Toothless — my local AI study companion &amp; VS Code sidekick 🐉⚡</strong>
-          </p>
-          <p>
-            Instead of another plain chat tab, I built an interactive Night Fury Arcade desktop app
-            + edge-peeking screen pet that helps me debug and study C++, Python, HTML, and
-            JavaScript right inside VS Code.
-          </p>
-
-          <h4>What it does:</h4>
-          <ul class="desc-feature-list">
-            <li>
-              <strong>Peeks from the edge of my screen</strong> — hover to drop a quick prompt, or
-              let it roam around when I'm idle and curl up to sleep to save CPU
-            </li>
-            <li>
-              <strong>VS Code inline hints</strong> — spots mistakes and nudges me with Socratic
-              hints instead of spoiling the whole answer
-            </li>
-            <li>
-              <strong>Thought cloud + XP &amp; Token tracker</strong> — tracks my daily token usage
-              and study streaks in real time
-            </li>
-            <li>
-              <strong>Multi-brain routing</strong> — runs on my unified FreeLLMAPI router, falls
-              back to Gemini, or switches offline to local Ollama (<code>qwen2.5-coder</code>)
-            </li>
-            <li>
-              <strong>Offline voice commands</strong> — push-to-talk via local Whisper (0 API tokens
-              used for transcription)
-            </li>
-          </ul>
-
-          <p class="desc-stack-line">
-            Built with <strong>Python</strong> (FastAPI, Tkinter, Pillow, SQLite),
-            <strong>WebSockets</strong>, and a custom <strong>VS Code extension</strong>.
-          </p>
-
-          <div class="desc-modal-footer">
-            <button type="button" class="btn-primary" id="desc-open-gallery-btn">
-              View Screenshots (7)
-            </button>
-          </div>
-        </div>
       </div>
     </div>
 

@@ -1,28 +1,27 @@
 import * as THREE from 'three';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import gsap from 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js';
 
 /**
- * Interactive 3D Workstation Scene:
- * - Left/Center: MacBook Pro M3 16" (Silver) with animated hinged lid,
- *   live CanvasTexture screen showing Syed Yalish Hussain + spinning trait pills,
- *   and M3 Space Black wallpaper (`ZbkxTwJvUxtZsLy.png`).
- * - Right side: Real 3D Nokia E72 (`Nokia_E72.obj`) in White Edition finish; clicking it
- *   opens the Green Nokia Messenger ("CONTACT ME").
+ * The desk: a MacBook whose lid is opened by scrolling, and a Nokia E72.
+ * Scroll position drives the lid and then the camera, which pushes in to the
+ * screen. Renders only while the section is on screen.
  */
+const ease = (t) => t * t * (3 - 2 * t);
+const clamp01 = (t) => Math.min(1, Math.max(0, t));
+
 export class WorkstationScene {
-  constructor(canvas, { onScreenZoom, onNokiaClick, onStateChange } = {}) {
+  constructor(canvas, { onScreenZoom, onNokiaClick } = {}) {
     this.canvas = canvas;
     if (!this.canvas) return;
 
     this.onScreenZoom = onScreenZoom;
     this.onNokiaClick = onNokiaClick;
-    this.onStateChange = onStateChange;
 
-    this.isMacOpen = false;
-    this.isVisible = true;
-    this.screenNeedsStaticDraw = true;
+    this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.isVisible = false;
+    this.progress = 0;
+    this.shown = 0;
     this.hoveredTarget = null;
     this.pointer = new THREE.Vector2(-99, -99);
     this.targetTilt = new THREE.Vector2(0, 0);
@@ -36,9 +35,9 @@ export class WorkstationScene {
 
     this.initRendererAndScene();
     this.buildMacBookProM3();
-    this.loadNokiaE72();
+    this.createNokiaGroup();
+    this.fitToCanvas();
     this.bindEvents();
-    this.animate();
   }
 
   initRendererAndScene() {
@@ -58,13 +57,14 @@ export class WorkstationScene {
       alpha: true,
       antialias: true,
       powerPreference: 'high-performance',
+      preserveDrawingBuffer: false,
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.setSize(width, height, false);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.22;
+    this.renderer.toneMappingExposure = 0.9;
 
     // Studio Lighting (tuned so silver MacBook & white Nokia stand out clearly)
     const ambient = new THREE.AmbientLight(0xeef2f8, 1.15);
@@ -85,7 +85,7 @@ export class WorkstationScene {
     frontFillLight.position.set(-2.5, 3.2, 6.0);
     this.scene.add(frontFillLight);
 
-    const rimLight = new THREE.DirectionalLight(0xe5a93b, 1.45);
+    const rimLight = new THREE.DirectionalLight(0x5b8fd6, 2.6);
     rimLight.position.set(-5.0, 3.8, -4.0);
     this.scene.add(rimLight);
 
@@ -98,16 +98,8 @@ export class WorkstationScene {
     nokiaAccentLight.position.set(2.45, 1.2, 1.1);
     this.scene.add(nokiaAccentLight);
 
-    // Subtle reflective dark desk plane
-    const deskGeo = new THREE.CircleGeometry(6.2, 64);
-    const deskMat = new THREE.MeshStandardMaterial({
-      color: 0x090a0e,
-      roughness: 0.42,
-      metalness: 0.35,
-      transparent: true,
-      opacity: 0.85,
-    });
-    const desk = new THREE.Mesh(deskGeo, deskMat);
+    // Invisible desk that only catches the shadow, so the title shows behind it
+    const desk = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.55 }));
     desk.rotation.x = -Math.PI / 2;
     desk.position.y = -0.02;
     desk.receiveShadow = true;
@@ -117,148 +109,21 @@ export class WorkstationScene {
     this.scene.add(this.deskGroup);
   }
 
-  /**
-   * Build live 16:10 CanvasTexture for the MacBook Pro M3 display using the
-   * official M3 Space Black wallpaper + Syed Yalish Hussain cutout + spinning traits.
-   */
+  /** A still of the world inside (webgl/memoryWeb.js), one per colour version. */
   createScreenTexture() {
-    this.screenCanvas = document.createElement('canvas');
-    this.screenCanvas.width = 1024;
-    this.screenCanvas.height = 640;
-    this.screenCtx = this.screenCanvas.getContext('2d');
-
-    this.wallpaperImg = new Image();
-    this.wallpaperImg.onload = () => { this.screenNeedsStaticDraw = true; };
-    this.wallpaperImg.src = 'assets/models/macbook/textures/ZbkxTwJvUxtZsLy.png';
-
-    this.cutoutImg = new Image();
-    this.cutoutImg.onload = () => { this.screenNeedsStaticDraw = true; };
-    this.cutoutImg.src = 'assets/loading/cutout-1.png';
-
-    this.screenTex = new THREE.CanvasTexture(this.screenCanvas);
+    this.screenTex = new THREE.Texture();
     this.screenTex.colorSpace = THREE.SRGBColorSpace;
     this.screenTex.anisotropy = 4;
-
-    this.screenLabels = [
-      'AIR UNI E-9',
-      'PYTHON',
-      'C++',
-      'HTML',
-      'SE7EN',
-      'GTA IV',
-      'MAFIA II',
-      'BIKES',
-      'DEBATING',
-    ];
-    this.screenOrbitAngle = 0;
-
-    return this.screenTex;
-  }
-
-  updateScreenTexture() {
-    if (!this.screenCtx || !this.screenTex) return;
-    // Skip expensive 1024x640 CPU->GPU texture uploads when lid is closed
-    if (!this.isMacOpen && !this.screenNeedsStaticDraw) return;
-    this.screenNeedsStaticDraw = false;
-    const ctx = this.screenCtx;
-    const W = this.screenCanvas.width;
-    const H = this.screenCanvas.height;
-
-    ctx.fillStyle = '#07080c';
-    ctx.fillRect(0, 0, W, H);
-
-    // M3 Space Black wallpaper backdrop
-    if (this.wallpaperImg?.complete && this.wallpaperImg.naturalWidth > 0) {
-      ctx.save();
-      ctx.globalAlpha = 0.42;
-      ctx.drawImage(this.wallpaperImg, 0, 0, W, H);
-      ctx.restore();
-    }
-
-    // Subtle glowing center aura
-    const grad = ctx.createRadialGradient(W / 2, H * 0.48, 20, W / 2, H * 0.48, W * 0.42);
-    grad.addColorStop(0, 'rgba(229, 169, 59, 0.28)');
-    grad.addColorStop(0.6, 'rgba(130, 12, 18, 0.14)');
-    grad.addColorStop(1, 'rgba(5, 6, 9, 0)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
-
-    if (!this.isMacOpen) {
+    const show = async () => {
+      const img = new Image();
+      img.src = `assets/laptop/${document.documentElement.dataset.palette ?? 'night'}.webp`;
+      await img.decode().catch(() => {});
+      this.screenTex.image = img;
       this.screenTex.needsUpdate = true;
-      return;
-    }
-
-    this.screenOrbitAngle += 0.012;
-
-    // Back-half orbiting labels
-    const drawOrbitPills = (frontPass) => {
-      const rx = 310;
-      const ry = 105;
-      this.screenLabels.forEach((txt, i) => {
-        const theta = this.screenOrbitAngle + (i / this.screenLabels.length) * Math.PI * 2;
-        const depth = (Math.sin(theta) + 1) * 0.5;
-        const isFront = depth >= 0.48;
-        if (isFront !== frontPass) return;
-
-        const px = W / 2 + Math.cos(theta) * rx;
-        const py = H * 0.48 + Math.sin(theta) * ry;
-        const scale = 0.78 + depth * 0.3;
-
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.scale(scale, scale);
-        ctx.globalAlpha = 0.48 + depth * 0.52;
-
-        ctx.font = '600 18px "JetBrains Mono", monospace';
-        const padX = 16;
-        const tw = ctx.measureText(txt).width;
-        const bw = tw + padX * 2;
-        const bh = 34;
-
-        ctx.fillStyle = 'rgba(10, 11, 16, 0.88)';
-        ctx.strokeStyle = 'rgba(229, 169, 59, 0.75)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 17);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = '#f3f1ec';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(txt, 0, 1);
-        ctx.restore();
-      });
     };
-
-    drawOrbitPills(false);
-
-    // Center Syed Yalish Hussain cutout
-    if (this.cutoutImg?.complete && this.cutoutImg.naturalWidth > 0) {
-      const targetH = H * 0.88;
-      const targetW = targetH * (this.cutoutImg.naturalWidth / this.cutoutImg.naturalHeight);
-      ctx.drawImage(this.cutoutImg, (W - targetW) / 2, H - targetH, targetW, targetH);
-    }
-
-    drawOrbitPills(true);
-
-    // Bottom prompt pill on the MacBook screen
-    ctx.save();
-    ctx.fillStyle = 'rgba(8, 8, 12, 0.88)';
-    ctx.strokeStyle = '#e5a93b';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.roundRect(W / 2 - 190, H - 56, 380, 34, 17);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = '#f3f1ec';
-    ctx.font = '600 15px "JetBrains Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('CLICK SCREEN TO ENTER FULL VIEW', W / 2, H - 38);
-    ctx.restore();
-
-    this.screenTex.needsUpdate = true;
+    show();
+    window.addEventListener('palettechange', show);
+    return this.screenTex;
   }
 
   /**
@@ -271,12 +136,12 @@ export class WorkstationScene {
     this.deskGroup.add(this.macGroup);
 
     const silverBodyMat = new THREE.MeshStandardMaterial({
-      color: 0xdce1e8,
+      color: 0xb4bcc9,
       metalness: 0.42,
       roughness: 0.34,
     });
     const darkMetalMat = new THREE.MeshStandardMaterial({
-      color: 0x262930,
+      color: 0x0c0d11,
       metalness: 0.35,
       roughness: 0.48,
     });
@@ -286,7 +151,7 @@ export class WorkstationScene {
       roughness: 0.35,
     });
     const keycapMat = new THREE.MeshStandardMaterial({
-      color: 0x1d2026,
+      color: 0x3b414c,
       metalness: 0.18,
       roughness: 0.56,
     });
@@ -318,21 +183,24 @@ export class WorkstationScene {
     // Individual key rows for authentic MacBook Pro M3 look (shared geometries for fewer allocations)
     const keyGeo = new RoundedBoxGeometry(0.145, 0.014, 0.12, 1, 0.004);
     const spacebarGeo = new RoundedBoxGeometry(0.76, 0.014, 0.12, 1, 0.004);
+    const keys = new THREE.InstancedMesh(keyGeo, keycapMat, 5 * 14 + 8);
+    const spot = new THREE.Matrix4();
+    let key = 0;
     for (let row = 0; row < 6; row++) {
       const cols = row === 5 ? 9 : 14;
       for (let col = 0; col < cols; col++) {
-        const isSpacebar = row === 5 && col === 4;
-        const kMesh = new THREE.Mesh(isSpacebar ? spacebarGeo : keyGeo, keycapMat);
-        const totalSpan = 2.3;
-        const kx =
-          row === 5
-            ? -0.95 + col * 0.238
-            : -totalSpan / 2 + (col + 0.5) * (totalSpan / cols);
+        const kx = row === 5 ? -0.95 + col * 0.238 : -1.15 + (col + 0.5) * (2.3 / cols);
         const kz = -0.72 + row * 0.15;
-        kMesh.position.set(kx, baseH + 0.005, kz);
-        this.macGroup.add(kMesh);
+        if (row === 5 && col === 4) {
+          const spacebar = new THREE.Mesh(spacebarGeo, keycapMat);
+          spacebar.position.set(kx, baseH + 0.005, kz);
+          this.macGroup.add(spacebar);
+        } else {
+          keys.setMatrixAt(key++, spot.makeTranslation(kx, baseH + 0.005, kz));
+        }
       }
     }
+    this.macGroup.add(keys);
 
     // Side Speaker Grilles
     [-1.4, 1.4].forEach((sx) => {
@@ -423,23 +291,85 @@ export class WorkstationScene {
     this.lidPivot.add(logoGroup);
   }
 
-  /**
-   * Load the user's real 3D Nokia E72 OBJ model & textures beside the MacBook.
-   */
-  loadNokiaE72() {
+  createNokiaGroup() {
     this.nokiaGroup = new THREE.Group();
     this.nokiaGroup.position.set(2.25, 0.05, 0.55);
     this.nokiaGroup.rotation.y = -0.35;
     this.deskGroup.add(this.nokiaGroup);
+  }
+
+  /** Download the desk's models and images once the section is close to view. */
+  loadAssets() {
+    if (this.assetsRequested) return;
+    this.assetsRequested = true;
+    this.loadNokiaE72();
+  }
+
+  /**
+   * Keep the whole desk in frame at any canvas shape. Narrow screens put the
+   * Nokia in front of the MacBook, then the camera backs up until both fit.
+   */
+  fitToCanvas() {
+    const width = this.canvas.clientWidth || 960;
+    const height = this.canvas.clientHeight || 560;
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(width, height, false);
+
+    const narrow = this.camera.aspect < 1.2;
+    this.macGroup.position.x = narrow ? 0 : -0.48;
+    this.nokiaGroup.position.x = narrow ? 0.95 : 2.25;
+    this.nokiaGroup.position.z = narrow ? 2.05 : 0.55;
+    this.cameraLookTarget.set(narrow ? 0 : 0.25, narrow ? 0.6 : 0.45, narrow ? 0.5 : 0);
+
+    const mac = this.macGroup.position;
+    const nokia = this.nokiaGroup.position;
+    const corners = [
+      [mac.x - 1.63, 0, mac.z + 1.13],
+      [mac.x + 1.63, 0, mac.z + 1.13],
+      [mac.x - 1.63, 2.27, mac.z - 1.65], // open lid
+      [mac.x + 1.63, 2.27, mac.z - 1.65],
+      [nokia.x - 0.52, 0, nokia.z + 0.52],
+      [nokia.x + 0.52, 0, nokia.z + 0.52],
+      [nokia.x + 0.4, 0.75, nokia.z],
+    ].map((p) => new THREE.Vector3(...p));
+
+    const direction = narrow ? new THREE.Vector3(0, 2.9, 6.2) : new THREE.Vector3(0.1, 2.3, 6.2);
+    const probe = new THREE.Vector3();
+    for (let scale = 1; scale < 4; scale += 0.04) {
+      this.cameraBasePos.copy(direction).multiplyScalar(scale).add(this.cameraLookTarget);
+      this.camera.position.copy(this.cameraBasePos);
+      this.camera.lookAt(this.cameraLookTarget);
+      this.camera.updateMatrixWorld();
+      const fits = corners.every((corner) => {
+        probe.copy(corner).project(this.camera);
+        return Math.abs(probe.x) < 0.93 && Math.abs(probe.y) < 0.93;
+      });
+      if (fits) break;
+    }
+
+    // Where the push-in ends: the screen fills the frame, whatever its shape
+    const halfTan = Math.tan((this.camera.fov * Math.PI) / 360);
+    const distance = Math.max(1.16 / halfTan, 1.72 / (halfTan * this.camera.aspect));
+    const tilt = 0.26;
+    this.closeLook = new THREE.Vector3(mac.x, 1.17, mac.z - 1.35);
+    this.closePos = new THREE.Vector3(0, Math.sin(tilt) * distance, Math.cos(tilt) * distance).add(this.closeLook);
+    this.lookNow = new THREE.Vector3();
+  }
+
+  /**
+   * Load the user's real 3D Nokia E72 OBJ model & textures beside the MacBook.
+   */
+  loadNokiaE72() {
 
     const texLoader = new THREE.TextureLoader();
     const baseTexPath = 'assets/models/nokia/source/model/textures/';
 
-    const diffuse = texLoader.load(`${baseTexPath}White Edition.png`);
+    const diffuse = texLoader.load(`${baseTexPath}White Edition.webp`);
     diffuse.colorSpace = THREE.SRGBColorSpace;
-    const normalMap = texLoader.load(`${baseTexPath}Normal.png`);
-    const metalMap = texLoader.load(`${baseTexPath}Metallic.png`);
-    const aoMap = texLoader.load(`${baseTexPath}Ao.png`);
+    const normalMap = texLoader.load(`${baseTexPath}Normal.webp`);
+    const metalMap = texLoader.load(`${baseTexPath}Metallic.webp`);
+    const aoMap = texLoader.load(`${baseTexPath}Ao.webp`);
 
     const nokiaMat = new THREE.MeshStandardMaterial({
       map: diffuse,
@@ -516,61 +446,23 @@ export class WorkstationScene {
     );
   }
 
-  openMacBook() {
-    if (this.isMacOpen) return;
-    this.isMacOpen = true;
-    gsap.to(this.lidPivot.rotation, {
-      x: -0.26, // ~105 deg open angle
-      duration: 1.15,
-      ease: 'power3.inOut',
-    });
-    gsap.to(this.screenBounceLight, {
-      intensity: 1.8,
-      duration: 0.85,
-      delay: 0.3,
-    });
-    this.onStateChange?.({ isMacOpen: true });
+  /** 0 = lid closed, about half way = open, 1 = camera right up at the screen. */
+  setProgress(p) {
+    this.progress = p;
+    if (this.prefersReducedMotion) this.shown = p;
   }
 
-  closeMacBook() {
-    if (!this.isMacOpen) return;
-    this.isMacOpen = false;
-    this.screenNeedsStaticDraw = true;
-    gsap.to(this.lidPivot.rotation, {
-      x: Math.PI / 2,
-      duration: 1.0,
-      ease: 'power3.inOut',
-    });
-    gsap.to(this.screenBounceLight, {
-      intensity: 0,
-      duration: 0.5,
-    });
-    this.onStateChange?.({ isMacOpen: false });
-  }
+  pose() {
+    this.shown += (this.progress - this.shown) * 0.14;
+    const lid = ease(clamp01((this.shown - 0.04) / 0.46));
+    const push = ease(clamp01((this.shown - 0.56) / 0.38));
+    this.lidPivot.rotation.x = Math.PI / 2 - lid * (Math.PI / 2 + 0.26);
+    this.screenBounceLight.intensity = lid * 1.8;
 
-  zoomCameraToScreen(callback) {
-    if (!this.isMacOpen) {
-      this.openMacBook();
-      window.setTimeout(() => this.zoomCameraToScreen(callback), 950);
-      return;
-    }
-
-    gsap.to(this.camera.position, {
-      x: -0.48,
-      y: 1.28,
-      z: 1.85,
-      duration: 0.72,
-      ease: 'power3.inOut',
-      onUpdate: () => this.camera.lookAt(-0.48, 1.15, -0.9),
-      onComplete: () => {
-        callback?.();
-        // Reset camera quietly behind overlay
-        window.setTimeout(() => {
-          this.camera.position.copy(this.cameraBasePos);
-          this.camera.lookAt(this.cameraLookTarget);
-        }, 350);
-      },
-    });
+    this.camera.position.lerpVectors(this.cameraBasePos, this.closePos, push);
+    this.lookNow.lerpVectors(this.cameraLookTarget, this.closeLook, push);
+    this.camera.lookAt(this.lookNow);
+    return push;
   }
 
   bindEvents() {
@@ -620,55 +512,64 @@ export class WorkstationScene {
       const hitScreen = this.raycaster.intersectObjects(this.macScreenMeshes, true).length > 0;
       const hitMac = this.raycaster.intersectObjects(this.macClickableMeshes, true).length > 0;
 
-      if (!this.isMacOpen && hitMac) {
-        this.openMacBook();
-      } else if (this.isMacOpen && (hitScreen || hitMac)) {
-        this.zoomCameraToScreen(() => this.onScreenZoom?.());
-      }
+      if (hitScreen || hitMac) this.onScreenZoom?.();
     });
 
     window.addEventListener('resize', () => {
       if (!this.renderer || !this.camera || !this.canvas) return;
-      const width = this.canvas.clientWidth || 960;
-      const height = this.canvas.clientHeight || 560;
-      this.camera.aspect = width / height;
-      this.camera.updateProjectionMatrix();
-      this.renderer.setSize(width, height, false);
+      this.fitToCanvas();
     });
 
-    if ('IntersectionObserver' in window) {
-      this.visibilityObserver = new IntersectionObserver(
-        (entries) => {
-          this.isVisible = entries.some((entry) => entry.isIntersecting);
-        },
-        { rootMargin: '150px' }
-      );
-      this.visibilityObserver.observe(this.canvas);
+    this.loadAssets();
+    new IntersectionObserver(([entry]) => {
+      const was = this.isVisible;
+      this.isVisible = entry.isIntersecting;
+      if (this.isVisible && !was) {
+        this.slow = 0;
+        requestAnimationFrame(this.animate);
+      }
+    }).observe(this.canvas);
+  }
+
+  /** Drop the resolution a step if this device cannot keep up. */
+  watchSpeed(now) {
+    const gap = now - (this.lastFrame || now);
+    this.lastFrame = now;
+    if (gap > 42 && gap < 200) this.slow++;
+    else if (this.slow > 0) this.slow--;
+    const ratio = this.renderer.getPixelRatio();
+    if (this.slow > 24 && ratio > 0.8) {
+      this.slow = 0;
+      this.renderer.setPixelRatio(Math.max(0.75, ratio - 0.3));
+      this.renderer.setSize(this.canvas.clientWidth, this.canvas.clientHeight, false);
     }
   }
 
-  animate = () => {
+  animate = (now) => {
+    if (!this.isVisible) return;
     requestAnimationFrame(this.animate);
-    if (document.hidden || !this.isVisible || !this.renderer || !this.scene || !this.camera) return;
+    // The full-screen laptop world covers the desk completely
+    if (document.body.classList.contains('orbit-locked')) return;
+    this.watchSpeed(now);
+    const push = this.pose();
 
     const elapsed = this.clock.getElapsedTime();
     this.currentTilt.lerp(this.targetTilt, 0.06);
 
-    if (this.deskGroup) {
-      this.deskGroup.rotation.y = this.currentTilt.x;
-      this.deskGroup.rotation.x = -this.currentTilt.y * 0.4;
+    if (this.deskGroup && !this.prefersReducedMotion) {
+      this.deskGroup.rotation.y = this.currentTilt.x * (1 - push);
+      this.deskGroup.rotation.x = -this.currentTilt.y * 0.4 * (1 - push);
     }
 
     // Gentle hover lift on Nokia E72
     if (this.nokiaGroup) {
-      const targetY = this.hoveredTarget === 'nokia' ? 0.14 : 0.05 + Math.sin(elapsed * 1.8) * 0.015;
+      const targetY = this.hoveredTarget === 'nokia' ? 0.14 : 0.05 + (this.prefersReducedMotion ? 0 : Math.sin(elapsed * 1.8) * 0.015);
       this.nokiaGroup.position.y += (targetY - this.nokiaGroup.position.y) * 0.1;
       if (this.nokiaRing) {
         this.nokiaRing.material.opacity = this.hoveredTarget === 'nokia' ? 0.85 : 0.35;
       }
     }
 
-    this.updateScreenTexture();
     this.renderer.render(this.scene, this.camera);
   };
 }

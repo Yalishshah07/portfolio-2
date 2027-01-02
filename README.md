@@ -1,22 +1,27 @@
-# Syed Yalish Hussain — Liberty City Dossier
+# One Night: Syed Yalish Hussain
 
-Interactive GTA IV-inspired WebGL portfolio featuring:
-- **Gunshot & GTA IV Loading Screen Intro** with Web Audio soundtrack
-- **Split WebGL Particle Portrait** + volumetric smoke & blood-drip shaders
-- **Interactive 3D MacBook Pro & Nokia E72 Workstation** (Three.js)
-- **Green Nokia E72 "CONTACT ME" Messenger** with retro LCD UI & keypad tones
-- **Full-Screen Orbit World** with custom emoji sticker popups (German Shepherd, Tony Montana, Chainsaw Man, GTA IV, Mountain Bike, and more)
+A redesigned copy of the portfolio. The page runs from 12 AM (black) to 6 AM (sunrise), and the clock at the top moves as you scroll.
 
-## Run Locally
-Because the project uses ES Modules and Three.js via CDN import maps, serve it with any local static server (no `npm install` needed):
+## Open it
+Double-click `Open site.bat`, or run `python serve.py` and open http://127.0.0.1:4174
 
-```bash
-npx serve .
-# or
-python -m http.server 4173
-```
+## Where things are
+| Part | File |
+| --- | --- |
+| All page text | `index.html` |
+| Page design, colours and scroll motion | `styles/night.css` |
+| Intro, demo, gallery, Nokia and laptop world styles | `styles/main.css` |
+| What loads, and when | `src/main.js` |
+| Clock, chapters, smooth scrolling | `src/ui/night.js` |
+| Portrait particles and blood | `src/ui/heroPortrait.js` |
+| Toothless wandering the page, and his lines | `src/ui/pet.js` |
+| Hero breaking into particles | `src/ui/heroShatter.js` |
+| Scroll-driven 3D desk | `src/webgl/workstationScene.js` |
+| Inside the laptop: crystal, threads, sparks | `src/webgl/memoryWeb.js` |
+| The nine 3D objects in there | `src/webgl/memoryObjects.js` |
+| Laptop popups and their toys | `src/ui/probookStage.js`, `src/ui/traitToys.js` |
+| Still picture on the desk laptop's screen | `assets/laptop/*.webp` |
 
-## Deploy to GitHub Pages
-1. Push this folder to a GitHub repository.
-2. Go to **Settings → Pages**.
-3. Set **Source** to **Deploy from a branch**, select `main` and `/ (root)`, and click **Save**.
+There is no build step. It can be hosted on GitHub Pages as it is.
+
+A fan-made student project. Toothless, Night Fury and Light Fury belong to DreamWorks.

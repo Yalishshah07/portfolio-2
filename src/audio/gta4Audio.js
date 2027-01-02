@@ -1,7 +1,6 @@
 /**
  * GTA IV Audio Engine
- * - Preloads `assets/audio/gta4-theme.mp3` immediately so it plays instantaneously
- *   with zero delay when the intro fires.
+ * - Streams `assets/audio/gta4-theme.mp3` only when music is started.
  * - Synthesizes a punchy 9mm gunshot + brass shell casing clink on fire.
  */
 export class Gta4AudioEngine {
@@ -15,10 +14,13 @@ export class Gta4AudioEngine {
     this.targetVolume = 0.72;
     this.fadeTimer = null;
 
-    // Preload the uploaded GTA IV theme MP3 immediately
-    this.themeAudio = new Audio('assets/audio/gta4-theme.mp3');
+    this.onStateChange = null;
+
+    // The 3 MB theme is only downloaded once someone actually starts it
+    this.themeAudio = new Audio();
+    this.themeAudio.preload = 'none';
+    this.themeAudio.src = 'assets/audio/gta4-theme.mp3';
     this.themeAudio.loop = true;
-    this.themeAudio.preload = 'auto';
     this.themeAudio.volume = 0;
   }
 
@@ -142,14 +144,15 @@ export class Gta4AudioEngine {
   }
 
   /**
-   * Start playing the uploaded GTA IV background music from 00:00.
+   * Start the background music. `from` jumps to a time in seconds.
    */
-  startMusic({ restart = false } = {}) {
-    if (restart) {
-      this.themeAudio.currentTime = 0;
+  startMusic({ from = null, volume = 0.72 } = {}) {
+    if (from !== null) {
+      this.themeAudio.currentTime = from;
     }
     this.isPlaying = true;
-    this.targetVolume = 0.72;
+    this.targetVolume = volume;
+    this.onStateChange?.();
     this.themeAudio.volume = 0;
 
     const playPromise = this.themeAudio.play();
@@ -159,7 +162,9 @@ export class Gta4AudioEngine {
           this.fadeVolume(this.targetVolume, 1100);
         })
         .catch(() => {
-          // Will play on next interaction if blocked
+          // Blocked or failed to load: show as off so the button can retry
+          this.isPlaying = false;
+          this.onStateChange?.();
         });
     } else {
       this.fadeVolume(this.targetVolume, 1100);
@@ -172,6 +177,7 @@ export class Gta4AudioEngine {
       this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : 0.9, this.ctx.currentTime, 0.04);
     }
     this.fadeVolume(this.targetVolume, 220);
+    this.onStateChange?.();
     return this.isMuted;
   }
 

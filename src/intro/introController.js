@@ -1,60 +1,61 @@
-import gsap from 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js';
+import gsap from 'gsap';
+
+// Follow the clock, not the frame count, so slow devices never crawl
+gsap.ticker.lagSmoothing(0);
 
 /**
- * 5-slide GTA IV loading sequence synced to the uploaded theme track:
- * - 00:00 -> 00:13.5: Orchestral intro & riser buildup (Slides 1-3)
- * - 00:13.5: Iconic beat drop (Slide 4 hits with subtle golden pulse)
- * - 00:13.5 -> 00:22.8: Main groove (Slides 4-5) -> smooth fade into portfolio
+ * 7.5-second loading sequence. The theme starts at MUSIC_START_SEC so its beat
+ * drop (00:13.5 in the track) lands as slide 4 arrives.
  */
 const SLIDES = [
   {
-    bg: 'assets/loading/bg-street.jpg',
-    cutout: 'assets/loading/cutout-1.png',
-    status: 'CONNECTING TO LIBERTY CITY // SARGODHA → ISLAMABAD E-9',
+    bg: 'assets/loading/bg-street.webp',
+    cutout: 'assets/loading/cutout-1.webp',
+    status: 'ON THE ROAD // SARGODHA → ISLAMABAD E-9',
     start: 0.0,
-    end: 4.8,
+    end: 1.7,
     bgFrom: { scale: 1.0, xPercent: 0.35, yPercent: 0 },
     bgTo: { scale: 1.014, xPercent: -0.35, yPercent: -0.1 },
     fgFrom: { scale: 1.0, xPercent: -1.1, yPercent: 0.25 },
     fgTo: { scale: 1.028, xPercent: 1.2, yPercent: -0.2 },
   },
   {
-    bg: 'assets/loading/slide-2.jpg',
+    bg: 'assets/loading/slide-2.webp',
     cutout: null,
     status: 'LOADING ACADEMIC PROFILE // AIR UNIVERSITY BSCS SEM 01',
-    start: 3.4,
-    end: 9.2,
+    start: 1.25,
+    end: 3.0,
     bgFrom: { scale: 1.014, xPercent: 0.4, yPercent: 0.1 },
     bgTo: { scale: 1.0, xPercent: -0.4, yPercent: -0.1 },
   },
   {
-    bg: 'assets/loading/bg-deli.jpg',
-    cutout: 'assets/loading/cutout-2.png',
+    bg: 'assets/loading/bg-deli.webp',
+    cutout: 'assets/loading/cutout-2.webp',
     status: 'TUNING RADIO // LET IT HAPPEN · MEDUSA · STRESS RELIEF · WISHES',
-    start: 7.8,
-    end: 13.8,
+    start: 2.5,
+    end: 4.3,
     bgFrom: { scale: 1.0, xPercent: -0.35, yPercent: 0.1 },
     bgTo: { scale: 1.014, xPercent: 0.35, yPercent: -0.1 },
     fgFrom: { scale: 1.0, xPercent: 1.2, yPercent: 0.25 },
     fgTo: { scale: 1.028, xPercent: -1.1, yPercent: -0.15 },
   },
   {
-    bg: 'assets/loading/bg-lcpd.jpg',
-    cutout: 'assets/loading/cutout-3.png',
+    bg: 'assets/loading/bg-sypd.webp',
+    cutout: 'assets/loading/cutout-3.webp',
     status: 'MOUNTING LOADOUT // PYTHON · BASIC C++ · HTML · DEBATING',
-    start: 12.4,
-    end: 18.4,
+    start: 3.75,
+    end: 5.9,
     bgFrom: { scale: 1.014, xPercent: 0.3, yPercent: -0.1 },
     bgTo: { scale: 1.0, xPercent: -0.3, yPercent: 0.1 },
     fgFrom: { scale: 1.0, xPercent: -1.1, yPercent: 0.35 },
     fgTo: { scale: 1.03, xPercent: 1.1, yPercent: -0.2 },
   },
   {
-    bg: 'assets/loading/bg-lcpd.jpg',
-    cutout: 'assets/loading/cutout-4.png',
+    bg: 'assets/loading/bg-sypd.webp',
+    cutout: 'assets/loading/cutout-4.webp',
     status: 'DECRYPTING SAFEHOUSE // SE7EN · GODFATHER · SCARFACE · MAFIA II',
-    start: 17.0,
-    end: 22.8,
+    start: 5.5,
+    end: 7.5,
     bgFrom: { scale: 1.0, xPercent: -0.25, yPercent: 0.1 },
     bgTo: { scale: 1.012, xPercent: 0.25, yPercent: -0.1 },
     fgFrom: { scale: 1.0, xPercent: 0.9, yPercent: 0.25 },
@@ -62,8 +63,10 @@ const SLIDES = [
   },
 ];
 
-const CROSSFADE_SEC = 1.4;
-const BEAT_DROP_SEC = 13.5;
+const CROSSFADE_SEC = 0.5;
+const MUSIC_START_SEC = 9.5;
+const BEAT_DROP_SEC = 4.0;
+const SEEN_KEY = 'yalish:intro-seen';
 
 /**
  * Orchestrates the 2-phase intro sequence:
@@ -92,6 +95,7 @@ export class IntroController {
     this.progressBar = document.getElementById('gta-progress-fill');
     this.statusEl = document.getElementById('gta-status-text');
     this.skipBtn = document.getElementById('skip-intro-btn');
+    this.enterBtn = document.getElementById('enter-site-btn');
 
     this.hasFired = false;
     this.isFinished = false;
@@ -104,6 +108,8 @@ export class IntroController {
   bindEvents() {
     this.handleFireTrigger = (e) => {
       if (this.hasFired) return;
+      // "Enter site" has its own click and keyboard behaviour
+      if (e.target?.closest?.('#enter-site-btn')) return;
       if (e.type === 'keydown' && e.code !== 'Space' && e.code !== 'Enter') return;
       if (e.type === 'keydown') e.preventDefault();
       this.fireAndStart();
@@ -113,15 +119,48 @@ export class IntroController {
     window.addEventListener('keydown', this.handleFireTrigger);
 
     this.handleKeySkip = (e) => {
-      if (e.code === 'Escape' && this.hasFired && !this.isFinished) {
-        this.finishIntro();
-      }
+      if (e.code !== 'Escape' || this.isFinished) return;
+      if (this.hasFired) this.finishIntro();
+      else this.enterSite();
     };
     window.addEventListener('keydown', this.handleKeySkip);
+
+    this.enterBtn?.addEventListener('click', () => this.enterSite());
 
     this.skipBtn?.addEventListener('click', () => {
       if (!this.isFinished) this.finishIntro();
     });
+  }
+
+  /** Fetch slide images while the visitor is still on the first screen. */
+  preloadSlides() {
+    this.preloaded = SLIDES.flatMap((slide) => [slide.bg, slide.cutout])
+      .filter(Boolean)
+      .map((src) => {
+        const img = new Image();
+        img.src = src;
+        return img;
+      });
+  }
+
+  rememberSeen() {
+    try {
+      localStorage.setItem(SEEN_KEY, '1');
+    } catch {
+      // Storage can be unavailable in private browsing
+    }
+  }
+
+  /** Go straight to the portfolio: no gunshot, slides or music. */
+  enterSite() {
+    if (this.isFinished) return;
+    this.hasFired = true;
+    this.isFinished = true;
+    this.stopSyncLoop();
+    this.rememberSeen();
+    this.overlay.classList.add('is-hidden');
+    this.overlay.style.pointerEvents = 'none';
+    this.onComplete?.();
   }
 
   stopSyncLoop() {
@@ -227,11 +266,11 @@ export class IntroController {
   }
 
   startLoadingSlides() {
+    if (this.isFinished) return;
     this.gunStage.classList.add('is-hidden');
     this.loadingStage.classList.remove('is-hidden');
 
-    // Start GTA IV theme right at 00:00 as Slide 1 fades in
-    this.audio.startMusic({ restart: true });
+    this.audio.startMusic({ from: MUSIC_START_SEC });
 
     gsap.fromTo(this.loadingStage, { opacity: 0 }, { opacity: 1, duration: 0.75, ease: 'power2.out' });
 
@@ -265,7 +304,7 @@ export class IntroController {
     const totalDuration = SLIDES[SLIDES.length - 1].end;
     this.stopSyncLoop();
 
-    // Paused master timeline driven directly by audio currentTime for zero drift
+    // Driven by the clock, so a slow music download can never stall the intro
     const master = gsap.timeline({ paused: true });
     this.masterTimeline = master;
 
@@ -309,7 +348,7 @@ export class IntroController {
       }
     });
 
-    // Subtle golden beat-drop flash synced to 00:13.5 in gta4-theme.mp3
+    // Subtle golden beat-drop flash as slide 4 lands
     if (this.beatFlash) {
       master
         .fromTo(
@@ -331,11 +370,7 @@ export class IntroController {
     this.syncTicker = () => {
       if (this.isFinished || !this.masterTimeline) return;
 
-      const audioEl = this.audio.themeAudio;
-      const elapsed =
-        audioEl && !audioEl.paused && audioEl.currentTime > 0
-          ? audioEl.currentTime
-          : (performance.now() - startWallTime) / 1000;
+      const elapsed = (performance.now() - startWallTime) / 1000;
 
       const clamped = Math.min(elapsed, totalDuration);
       this.masterTimeline.time(clamped, false);
@@ -365,15 +400,19 @@ export class IntroController {
     if (this.isFinished) return;
     this.isFinished = true;
     this.stopSyncLoop();
+    this.rememberSeen();
 
     // Gently lower music into ambient portfolio volume while keeping playback uninterrupted
     this.audio.setMusicDuck(true);
 
+    document.documentElement.classList.add('skip-intro');
+    this.overlay.style.display = 'block';
     gsap.to(this.overlay, {
       opacity: 0,
-      duration: 1.0,
+      duration: 0.6,
       ease: 'power2.inOut',
       onComplete: () => {
+        this.overlay.style.display = '';
         this.overlay.classList.add('is-hidden');
         this.overlay.style.pointerEvents = 'none';
         if (typeof this.onComplete === 'function') {
