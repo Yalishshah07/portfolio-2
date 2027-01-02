@@ -170,7 +170,7 @@ export class MemoryWeb {
   }
 
   buildSparks() {
-    const n = innerWidth < 760 ? 220 : 600;
+    const n = innerWidth < 760 ? 90 : 600;
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     geo.setAttribute('aRand', new THREE.BufferAttribute(Float32Array.from({ length: n * 3 }, Math.random), 3));
@@ -309,6 +309,7 @@ export class MemoryWeb {
     const halfH = VIEW_H / 2;
     const halfW = halfH * this.camera.aspect;
     const tall = w / h < 1.05;
+    this.isTall = tall;
     const map = tall ? TALL : WIDE;
     this.unit = tall ? Math.min(0.95, halfW / 3.1, halfH / 5.6) : Math.min(1.08, halfW / 6.4);
     const coreScale = tall ? Math.min(0.9, halfW / 2.9) : Math.min(1, halfW / 5.4);
@@ -466,7 +467,7 @@ export class MemoryWeb {
     this.gem.rotation.y = 0.32 + Math.sin(t * 0.35) * 0.28 + this.lean.x * 0.25;
     this.gem.rotation.z = Math.sin(t * 0.5) * 0.02;
     this.scribble.rotation.z = Math.sin(t * 0.13) * 0.16;
-    this.scribble.material.opacity = 0.14 + Math.abs(Math.sin(t * 1.3)) * 0.06;
+    this.scribble.material.opacity = (this.isTall ? 0.04 : 0.14) + Math.abs(Math.sin(t * 1.3)) * 0.06;
     this.innerGlow.material.opacity = 0.42 + Math.sin(t * 1.1) * 0.12;
 
     this.things.forEach((thing, i) => {

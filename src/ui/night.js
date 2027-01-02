@@ -62,6 +62,7 @@ export function initNight({ onDesk, onChapter }) {
       bar.classList.toggle('is-tucked', y > lastY && y > 120);
       lastY = y;
     }
+    bar.classList.toggle('is-top', y < 40);
     const mark = y + innerHeight * 0.4;
 
     let i = 0;

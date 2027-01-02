@@ -345,6 +345,106 @@ html.skip-intro .intro-overlay {
   background: linear-gradient(90deg, #e5a93b, #ff6a45, #f3f1ec);
 }
 
+/* Upright phones: the pictures fill the screen and he stands at the bottom */
+@media (max-width: 700px) and (orientation: portrait) {
+  .gun-arena {
+    --gun: min(64vw, 260px);
+    --x: calc(50% - var(--gun) * 0.48);
+    width: 100%;
+    height: 230px;
+    padding-left: 0;
+  }
+
+  .gun-svg {
+    width: var(--gun);
+    margin-left: var(--x);
+  }
+
+  .muzzle-flash,
+  .bullet-tracer {
+    left: calc(var(--x) + var(--gun) * 0.82);
+    top: calc(50% - var(--gun) * 0.11);
+  }
+
+  .shell-casing {
+    left: calc(var(--x) + var(--gun) * 0.47);
+  }
+
+  .gun-prompt-btn {
+    min-height: 52px;
+    padding: 0 2rem;
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+  }
+
+  .gun-prompt-sub {
+    font-size: 0.9rem;
+    letter-spacing: 0;
+    color: rgba(243, 241, 236, 0.7);
+  }
+
+  .gta-slides {
+    width: 100%;
+    height: 100%;
+  }
+
+  .gta-slide-bg {
+    --crop: var(--at);
+    inset: -3%;
+    width: 106%;
+    max-width: none;
+    height: 106%;
+    object-fit: cover;
+  }
+
+  .gta-slide-cutout {
+    --w: calc(var(--tall) * 177.8svh);
+    inset: auto auto -1%;
+    left: calc(50% - var(--w) * var(--me));
+    width: var(--w);
+    max-width: none;
+    height: auto;
+  }
+
+  .gta-vignette {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.45), transparent 16%, transparent 72%, rgba(0, 0, 0, 0.88));
+  }
+
+  .gta-hud-top {
+    position: static;
+  }
+
+  .gta-hud-actions {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 10;
+  }
+
+  .hud-pill-btn {
+    min-height: 44px;
+    padding: 0 1.1rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .gta-status-text {
+    position: absolute;
+    inset: auto 1.25rem 1.75rem;
+    z-index: 10;
+    padding: 0;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

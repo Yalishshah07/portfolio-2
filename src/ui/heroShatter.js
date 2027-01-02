@@ -179,7 +179,7 @@ export function initHeroShatter() {
     const pic = portrait.getBoundingClientRect();
     const figure = sheet(Math.round(pic.width * dpr), Math.round(pic.height * dpr));
     const fc = figure.getContext('2d');
-    fc.drawImage(portrait, 0, 0, figure.width, figure.height);
+    if (portrait.width || portrait.naturalWidth) fc.drawImage(portrait, 0, 0, figure.width, figure.height);
     if (pic.bottom < box.bottom - 4) {
       // On phones the text covers his lower edge. It fades first, so soften that edge.
       const fade = fc.createLinearGradient(0, figure.height * 0.78, 0, figure.height);
@@ -189,7 +189,7 @@ export function initHeroShatter() {
       fc.fillStyle = fade;
       fc.fillRect(0, 0, figure.width, figure.height);
     }
-    ctx.drawImage(figure, pic.left - box.left, pic.top - box.top, pic.width, pic.height);
+    if (figure.width && figure.height) ctx.drawImage(figure, pic.left - box.left, pic.top - box.top, pic.width, pic.height);
 
     const text = sheet(w, h);
     ctx = text.getContext('2d');

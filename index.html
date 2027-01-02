@@ -184,7 +184,7 @@
               <span class="audio-label">AUDIO ON</span>
             </button>
             <button id="skip-intro-btn" type="button" class="hud-pill-btn">
-              SKIP INTRO [ESC]
+              SKIP<span class="wide"> INTRO [ESC]</span>
             </button>
           </div>
         </div>
@@ -226,7 +226,13 @@
           <a href="#safehouse" data-menu-link><span>5 AM</span>Obsessions</a>
           <a href="#contact" data-menu-link><span>6 AM</span>Say hello</a>
       </nav>
-      <button type="button" class="text-link menu-replay" data-replay-intro>Replay the gunshot intro</button>
+      <div class="menu-foot">
+        <button type="button" class="text-link menu-replay" data-replay-intro>Replay the gunshot intro</button>
+        <div class="menu-tools">
+          <button id="menu-audio-btn" type="button" class="pill"><span class="audio-label"></span></button>
+          <button type="button" class="pill" data-palette-toggle aria-pressed="false" aria-label="Maroon and cream colours"><span class="palette-dot"></span>Colours</button>
+        </div>
+      </div>
     </div>
 
     <main>
@@ -308,6 +314,8 @@
             </div>
             <p class="fine">Scripted demo with the app's own animations. The real Toothless sends your code to the AI model you choose.</p>
 
+          <button type="button" class="pill more-btn" aria-expanded="false" aria-controls="toothless-more">How he works</button>
+          <div id="toothless-more" class="more">
           <ol class="route" aria-label="How a hint gets to you">
             <li><strong>VS Code extension</strong><span>Sends your file or selection, plus any errors the editor already found.</span></li>
             <li><strong>Local Python server</strong><span>FastAPI adds the tutor rules: point at the mistake, never paste the full fix.</span></li>
@@ -324,6 +332,7 @@
               <li><strong>A VS Code extension</strong> with check, hint, explain and quiz shortcuts</li>
             </ul>
           </div>
+          </div>
           <p class="fine">A fan-made student project. Toothless, Night Fury and Light Fury belong to DreamWorks.</p>
         </div>
       </section>
@@ -334,8 +343,8 @@
           <h2 class="desk-title">2 AM at<br />my desk</h2>
           <canvas id="workstation-canvas" class="desk-canvas" role="img" aria-label="3D desk with a laptop that opens as you scroll and a Nokia E72 phone"></canvas>
           <div class="desk-actions">
-            <button type="button" id="enter-laptop" class="pill is-solid">Enter the laptop</button>
-            <button type="button" class="pill" data-open-nokia>Text me on the Nokia</button>
+            <button type="button" id="enter-laptop" class="pill is-solid">Enter <span class="wide">the </span>laptop</button>
+            <button type="button" class="pill" data-open-nokia>Text me<span class="wide"> on the Nokia</span></button>
           </div>
         </div>
       </section>
@@ -463,7 +472,7 @@
 
         <div class="web-top">
           <p>Inside my head</p>
-          <button id="orbit-world-exit" type="button" class="pill">Leave the laptop</button>
+          <button id="orbit-world-exit" type="button" class="pill">Leave<span class="wide"> the laptop</span></button>
         </div>
         <div class="web-foot">
           <p id="web-caption">Everything here is playable. Pick one.</p>

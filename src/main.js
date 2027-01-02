@@ -10,7 +10,7 @@ const warn = (part) => (err) => console.warn(`${part} could not load`, err);
 
 // ---- Sound ----
 const audio = new Gta4AudioEngine();
-const soundButtons = [$('intro-audio-btn'), $('nav-audio-btn'), $('orbit-audio-btn')];
+const soundButtons = ['intro', 'nav', 'menu', 'orbit'].map((n) => $(`${n}-audio-btn`));
 audio.onStateChange = () => {
   const on = audio.isPlaying && !audio.isMuted;
   soundButtons.forEach((btn) => {
@@ -67,6 +67,14 @@ const openLaptop = () => loadLaptop().then((l) => l.zoomIntoScreen()).catch(warn
 
 document.querySelectorAll('[data-open-nokia]').forEach((btn) => btn.addEventListener('click', openNokia));
 $('enter-laptop').addEventListener('click', openLaptop);
+
+// On phones the longer Toothless story waits behind a button
+const more = document.querySelector('.more-btn');
+more.addEventListener('click', () => {
+  const open = more.getAttribute('aria-expanded') !== 'true';
+  more.setAttribute('aria-expanded', String(open));
+  more.textContent = open ? 'Show less' : 'How he works';
+});
 
 // ---- The night ----
 const shatter = initHeroShatter(); // changes the page height, so it goes before measuring

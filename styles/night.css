@@ -1426,7 +1426,7 @@ html.skip-intro .hero-foot {
   .hero-portrait {
     bottom: auto;
     top: calc(4.2rem + 43cqw);
-    height: calc(100svh - 4.2rem - 43cqw - 8.5rem);
+    height: max(17rem, calc(100svh - 4.2rem - 43cqw - 8.5rem));
   }
 
   .hero-foot {
@@ -1529,6 +1529,261 @@ html.skip-intro .hero-foot {
   .hero-line i,
   .hero-foot {
     animation: none !important;
+  }
+}
+
+/* ---------- Phones: fewer things at once, more room around them ---------- */
+.menu-tools,
+.more-btn {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  :root,
+  [data-palette='maroon'] {
+    --pad: 1.5rem;
+  }
+
+  /* Lines run down the margins, never through the words */
+  [data-palette='maroon'] {
+    --lines: linear-gradient(90deg, #6b1629 1px, transparent 0) 0.7rem 0 / calc(100% - 1.4rem - 1px) 100%, #2b0912;
+  }
+
+  .wide {
+    display: none;
+  }
+
+  /* Top bar: name, time, menu. Sound and colours move into the menu. */
+  .bar-actions > :not(#hud-menu-toggle) {
+    display: none;
+  }
+
+  .bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--black);
+    transition: transform 0.4s var(--enter), opacity 0.3s;
+  }
+
+  .bar[data-tone='light']::before {
+    background: var(--gold);
+  }
+
+  .bar.is-tucked::before {
+    transform: translateY(-100%);
+  }
+
+  .bar.is-top::before {
+    opacity: 0;
+  }
+
+  .bar-clock {
+    font-size: 1.2rem;
+    line-height: 32px;
+  }
+
+  .menu-foot {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .menu-tools {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .menu-tools .pill {
+    flex: 1;
+    gap: 0.6rem;
+    padding: 0 1rem;
+  }
+
+  .menu-replay {
+    order: 1;
+  }
+
+  .menu-links {
+    gap: 0.5rem;
+  }
+
+  .chapter {
+    padding: 7rem 0;
+  }
+
+  .big {
+    font-size: 1.55rem;
+    line-height: 1.22;
+  }
+
+  /* Hero: both lines of the name end at the right margin */
+  .hero-name {
+    font-size: calc((100cqw - 3rem) / 3.9);
+  }
+
+  .hero-foot {
+    gap: 1.25rem;
+    padding-bottom: 1.75rem;
+  }
+
+  .hero-side .row {
+    flex-wrap: nowrap;
+    gap: 0.75rem;
+  }
+
+  .hero-side .pill {
+    flex: 1;
+    padding: 0 0.5rem;
+    white-space: nowrap;
+  }
+
+  /* Toothless */
+  .split-intro {
+    gap: 1.25rem;
+    margin: 2rem 0 3rem;
+  }
+
+  .demo-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .demo-btn.is-main,
+  .demo-btn.is-fix {
+    grid-column: 1 / -1;
+  }
+
+  .more-btn {
+    display: flex;
+    width: 100%;
+    margin: 2.5rem 0 1rem;
+  }
+
+  .more-btn[aria-expanded='false'] + .more {
+    display: none;
+  }
+
+  .route {
+    margin: 2.5rem 0 3.5rem;
+  }
+
+  /* Desk */
+  .desk-title {
+    top: 4.75rem;
+    font-size: 17vw;
+  }
+
+  .desk-actions {
+    flex-wrap: nowrap;
+    padding: 0 var(--pad);
+    bottom: 2rem;
+  }
+
+  .desk-actions .pill {
+    flex: 1;
+    padding: 0 0.5rem;
+  }
+
+  .pet {
+    display: none;
+  }
+
+  /* About */
+  .lean {
+    --h: calc(var(--u) * 58);
+  }
+
+  .lean-word {
+    translate: calc(var(--h) * -0.33) 0;
+  }
+
+  .lean-word .mega {
+    font-size: calc(var(--u) * 17.5);
+  }
+
+  .about-text {
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  /* Skills */
+  .skills {
+    padding-bottom: 7rem;
+  }
+
+  .skill {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+    padding: 2rem 0;
+  }
+
+  .skill-proof {
+    grid-row: auto;
+  }
+
+  .skill-level {
+    grid-row: 2;
+    justify-self: start;
+    font-weight: 500;
+  }
+
+  /* Obsessions */
+  .reel {
+    margin-top: 3rem;
+  }
+
+  .reel-track {
+    font-size: 4rem;
+  }
+
+  /* Contact */
+  .sunrise-title {
+    font-size: 18.4vw;
+  }
+
+  .contact-links {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+  }
+
+  .contact-links li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .contact-links a {
+    box-sizing: border-box;
+    width: 100%;
+    justify-content: center;
+    padding: 0 0.75rem;
+  }
+
+  .contact-links li + li a {
+    flex-direction: column;
+    gap: 0.45rem;
+    min-height: 84px;
+    padding: 0 0.25rem;
+    border-radius: 22px;
+    font-size: 0.9rem;
+    overflow-wrap: normal;
+  }
+
+  .foot {
+    display: grid;
+    justify-items: start;
+    padding-right: 0;
+  }
+
+  /* Inside the laptop */
+  .web-thing span {
+    border-color: transparent;
+    background: none;
+    text-shadow: 0 1px 6px var(--black);
+  }
+
+  .web-foot {
+    padding-bottom: 1.5rem;
   }
 }
 

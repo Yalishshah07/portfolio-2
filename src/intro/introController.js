@@ -7,9 +7,13 @@ gsap.ticker.lagSmoothing(0);
  * 7.5-second loading sequence. The theme starts at MUSIC_START_SEC so its beat
  * drop (00:13.5 in the track) lands as slide 4 arrives.
  */
+// at, me and tall frame each picture on upright phones: which part of the street
+// to show, where he stands in the cutout, and how tall he is on the screen.
 const SLIDES = [
   {
     bg: 'assets/loading/bg-street.webp',
+    at: '78%',
+    me: 0.494,
     cutout: 'assets/loading/cutout-1.webp',
     status: 'ON THE ROAD // SARGODHA → ISLAMABAD E-9',
     start: 0.0,
@@ -21,6 +25,7 @@ const SLIDES = [
   },
   {
     bg: 'assets/loading/slide-2.webp',
+    at: '65%',
     cutout: null,
     status: 'LOADING ACADEMIC PROFILE // AIR UNIVERSITY BSCS SEM 01',
     start: 1.25,
@@ -30,6 +35,8 @@ const SLIDES = [
   },
   {
     bg: 'assets/loading/bg-deli.webp',
+    at: '4%',
+    me: 0.55,
     cutout: 'assets/loading/cutout-2.webp',
     status: 'TUNING RADIO // LET IT HAPPEN · MEDUSA · STRESS RELIEF · WISHES',
     start: 2.5,
@@ -42,6 +49,8 @@ const SLIDES = [
   {
     bg: 'assets/loading/bg-sypd.webp',
     cutout: 'assets/loading/cutout-3.webp',
+    at: '92%',
+    me: 0.51,
     status: 'MOUNTING LOADOUT // PYTHON · BASIC C++ · HTML · DEBATING',
     start: 3.75,
     end: 5.9,
@@ -53,6 +62,9 @@ const SLIDES = [
   {
     bg: 'assets/loading/bg-sypd.webp',
     cutout: 'assets/loading/cutout-4.webp',
+    at: '60%',
+    me: 0.53,
+    tall: 0.56,
     status: 'DECRYPTING SAFEHOUSE // SE7EN · GODFATHER · SCARFACE · MAFIA II',
     start: 5.5,
     end: 7.5,
@@ -285,6 +297,10 @@ export class IntroController {
       bgImg.src = slide.bg;
       bgImg.alt = `GTA IV Loading Background ${idx + 1} - Syed Yalish Hussain`;
       bgImg.decoding = 'async';
+      bgImg.style.objectPosition = `var(--crop, 50%) 50%`;
+      wrap.style.setProperty('--at', slide.at);
+      wrap.style.setProperty('--me', slide.me ?? 0.5);
+      wrap.style.setProperty('--tall', slide.tall ?? 0.74);
       wrap.appendChild(bgImg);
 
       let fgImg = null;
