@@ -146,13 +146,18 @@ export class IntroController {
 
   /** Fetch slide images while the visitor is still on the first screen. */
   preloadSlides() {
-    this.preloaded = SLIDES.flatMap((slide) => [slide.bg, slide.cutout])
-      .filter(Boolean)
-      .map((src) => {
+    const load = (slide, priority) =>
+      [slide.bg, slide.cutout].filter(Boolean).map((src) => {
         const img = new Image();
+        img.fetchPriority = priority;
         img.src = src;
         return img;
       });
+    const [first, ...rest] = SLIDES;
+    this.preloaded = load(first, 'high');
+    this.firstReady = Promise.all(this.preloaded.map((img) => img.decode().catch(() => {})));
+    // The others follow once the opening picture has the connection to itself
+    this.firstReady.then(() => rest.forEach((slide) => this.preloaded.push(...load(slide, 'auto'))));
   }
 
   rememberSeen() {
@@ -187,6 +192,7 @@ export class IntroController {
   }
 
   resetAndPlay() {
+    if (!this.firstReady) this.preloadSlides();
     this.hasFired = false;
     this.isFinished = false;
     this.stopSyncLoop();
@@ -277,7 +283,9 @@ export class IntroController {
       .to(this.impactFlash, { opacity: 0, duration: 0.42, ease: 'power2.out' }, 0.32);
   }
 
-  startLoadingSlides() {
+  async startLoadingSlides() {
+    // A half-downloaded street looks broken, so give the first picture up to 4 seconds
+    await Promise.race([this.firstReady, new Promise((r) => setTimeout(r, 4000))]);
     if (this.isFinished) return;
     this.gunStage.classList.add('is-hidden');
     this.loadingStage.classList.remove('is-hidden');
